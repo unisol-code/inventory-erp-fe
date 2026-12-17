@@ -15,7 +15,6 @@ import {
   Download,
   Printer,
   Share2,
-  FilterIcon,
   Maximize2,
   Minimize2,
 } from "lucide-react";
@@ -33,7 +32,6 @@ const SellsReports = () => {
     salesByProduct,
     fetchSalesByRegion,
     salesByRegion,
-    loading,
     fetchSaleBySalesPerson,
     saleBySalesPerson,
   } = useReports();
@@ -44,6 +42,7 @@ const SellsReports = () => {
     fetchSalesByProduct();
     fetchSalesByRegion();
     fetchSaleBySalesPerson();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   const handleNavigateToReports = () => {
@@ -268,11 +267,11 @@ const SellsReports = () => {
 
   return (
     <div
-      className="pt-2 p-6 min-h-screen"
+      className="pt-2 p-3 sm:p-6 min-h-screen"
       style={{ backgroundColor: "rgb(229, 228, 224)" }}
     >
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
         {/* First Item: Title with Chevron (Stacked Vertically) */}
         <div className="flex items-center gap-2">
           <button
@@ -287,7 +286,7 @@ const SellsReports = () => {
         {/* Second Item: Date Range and Company */}
         <div className="flex flex-col items-center gap-3">
           {/* First Sub-item: Date Range */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
             <span className="text-sm">From</span>
             <input type="date" className="border rounded px-2 py-1" />
             <span className="text-sm">To</span>
@@ -295,7 +294,7 @@ const SellsReports = () => {
           </div>
 
           {/* Second Sub-item: ABC Global */}
-          <div className="flex gap-4 mr-20">
+          <div className="flex gap-4 sm:mr-20">
             <div className="border border-black bg-white px-6 py-1 rounded text-lg">
               ABC Global
             </div>
@@ -304,12 +303,12 @@ const SellsReports = () => {
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-6 gap-6" id="pdf-content">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6" id="pdf-content">
         {/* First Item: All Charts */}
-        <div className="col-span-6 space-y-6">
+        <div className="col-span-1 min-w-0 space-y-4 sm:space-y-6">
           {/* Sales Trend Chart - Takes up full width */}
-          <div className="bg-white p-4 px-8 rounded-lg shadow">
-            <div className="flex justify-between items-center mb-4">
+          <div className="bg-white p-4 sm:px-8 rounded-lg shadow min-w-0">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
               <h2 className="text-lg font-semibold">
                 {new Date().getFullYear()} Sells Trends
               </h2>
@@ -337,7 +336,7 @@ const SellsReports = () => {
           </div>
 
           {/* Container for the other charts, using 2 columns */}
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Sales by SalesPerson Chart */}
             <div className="bg-white p-4 rounded-lg shadow relative">
               <div className="flex items-center justify-between mb-4">
@@ -354,6 +353,7 @@ const SellsReports = () => {
               </div>
 
               {/* Main Bar Chart */}
+              <div className="w-full overflow-x-auto">
               <BarChart
                 width={450}
                 height={300}
@@ -393,6 +393,7 @@ const SellsReports = () => {
                   />
                 </Bar>
               </BarChart>
+              </div>
 
               {/* Modal */}
               {isModalOpenSalesPerson && (
@@ -420,7 +421,7 @@ const SellsReports = () => {
                     </div>
 
                     <div className="p-6 pt-0">
-                      <div className="w-full flex justify-center">
+                      <div className="w-full overflow-x-auto">
                         <BarChart
                           width={800}
                           height={600}
@@ -466,7 +467,7 @@ const SellsReports = () => {
                 </div>
               )}
 
-              <style jsx global>{`
+              <style>{`
                 .overflow-y-auto {
                   scrollbar-width: none; /* Firefox */
                   -ms-overflow-style: none; /* Internet Explorer 10+ */
@@ -491,6 +492,7 @@ const SellsReports = () => {
                   <Maximize2 size={20} />
                 </button>
               </div>
+              <div className="w-full overflow-x-auto">
               <BarChart
                 width={450}
                 height={300}
@@ -530,6 +532,7 @@ const SellsReports = () => {
                   />
                 </Bar>
               </BarChart>
+              </div>
               {/* Product Modal */}
               {isModalOpenProduct && (
                 <div
@@ -556,7 +559,7 @@ const SellsReports = () => {
                     </div>
 
                     <div className="p-6 pt-0">
-                      <div className="w-full flex justify-center">
+                      <div className="w-full overflow-x-auto">
                         <BarChart
                           width={800}
                           height={600}
@@ -673,7 +676,7 @@ const SellsReports = () => {
                   </div>
 
                   <div className="p-6 pt-0">
-                    <div className="w-full flex justify-center">
+                    <div className="w-full overflow-x-auto">
                       <ResponsiveContainer width="95%" height={600}>
                         <BarChart data={salesByRegion} margin={{ top: 20 }}>
                           <XAxis
@@ -711,7 +714,7 @@ const SellsReports = () => {
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex justify-between items-center gap-4 mt-6">
+          <div className="flex flex-wrap justify-between items-center gap-4 mt-6">
             <button
               className="w-20 flex items-center justify-center gap-2 px-2 py-1 bg-[#FFCFCF] text-black font-semibold rounded-lg shadow-[0px_4px_4.2px_0px_#00000040] hover:bg-[#FFBFBF] text-sm"
               onClick={handleDownloadPDF}

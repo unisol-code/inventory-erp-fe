@@ -3,34 +3,33 @@ import * as Yup from "yup";
 import { IoMdClose } from "react-icons/io";
 import useVendor from "../../hooks/vendor/useVendor";
 import { useEffect, useState } from "react";
-import PASTEL from "../../assets/images/newWarehouse-pastel.png";
+import { toast } from "react-toastify";
 import useProductManagement from "../../hooks/product/useProductManagement";
 import { useTender } from "../../hooks/tender/useTender";
 
+const inputClass =
+  "w-full h-10 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#56AAC5]/40 focus:border-[#56AAC5]";
+const labelClass = "block text-sm font-semibold text-slate-700 mb-1";
+const errorClass = "text-red-600 text-xs mt-1";
+
 const Dialog = ({ openDialog, closeDialog, vendo }) => {
-  const { createVendor } = useVendor();
-  const { UpdatedVendrById } = useVendor();
+  const { createVendor, UpdatedVendrById, fetchVendorSrno, vendorsrNo } = useVendor();
   const { fetchStockName, stockName } = useTender();
   const { fetchProductTypes, productTypes } = useProductManagement();
-  const { fetchVendorSrno, vendorsrNo } = useVendor();
-  const [modifiedFields, setModifiedFields] = useState({
-    contactNumber: false,
-    contactEmail: false,
-  });
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    if (!openDialog) return;
     fetchVendorSrno();
     fetchStockName();
     fetchProductTypes();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openDialog]);
 
   if (!openDialog) return null;
 
   const validationSchema = Yup.object({
-    /*vendorId: Yup.string()
-      .required("Vendor ID is required")
-      .min(1, "Vendor ID must be at least 2 characters"),*/
-    date: Yup.date().required("Date is required"),
+    date: Yup.date().required("Date is required").typeError("Enter a valid date"),
     vendorName: Yup.string()
       .required("Vendor Name is required")
       .min(3, "Vendor Name must be at least 3 characters"),
@@ -43,7 +42,6 @@ const Dialog = ({ openDialog, closeDialog, vendo }) => {
           .min(10, "Contact Number must be at least 10 digits"),
     }),
     category: Yup.string().required("Category is required"),
-
     alternateNumber: Yup.string()
       .required("Alternate Number is required")
       .matches(/^[0-9]+$/, "Alternate Number must contain only numbers")
@@ -52,16 +50,13 @@ const Dialog = ({ openDialog, closeDialog, vendo }) => {
         "unique-alternate-number",
         "Alternate Number must be different from Contact Number",
         function (value) {
-          const { contactNumber } = this.parent;
-          return value !== contactNumber;
+          return value !== this.parent.contactNumber;
         }
       ),
     contactEmail: Yup.string().when("_modifiedContactEmail", {
       is: true,
       then: () =>
-        Yup.string()
-          .required("Contact Email is required")
-          .email("Invalid email format"),
+        Yup.string().required("Contact Email is required").email("Invalid email format"),
     }),
     alternateEmail: Yup.string()
       .required("Alternate Email is required")
@@ -70,16 +65,11 @@ const Dialog = ({ openDialog, closeDialog, vendo }) => {
         "unique-alternate-email",
         "Alternate Email must be different from Contact Email",
         function (value) {
-          // Compare alternateEmail with contactEmail
-          const { contactEmail } = this.parent;
-          return value !== contactEmail;
+          return value !== this.parent.contactEmail;
         }
       ),
     productOrService: Yup.string().required("Product/Services is required"),
-
-    productManufacture: Yup.string().required(
-      "Product Manufacture is required"
-    ),
+    productManufacture: Yup.string().required("Product Manufacture is required"),
     additionalInfo: Yup.string().required("Additional Information is required"),
     bankName: Yup.string().required("Bank Name is required"),
     branchName: Yup.string().required("Branch Name is required"),
@@ -89,486 +79,270 @@ const Dialog = ({ openDialog, closeDialog, vendo }) => {
     bankingName: Yup.string().required("Banking Name is required"),
   });
 
+  const existing = vendo?.vendor;
   const initialValues = {
-    ...vendo?.vendor,
+    ...existing,
     _modifiedContactNumber: false,
     _modifiedContactEmail: false,
-    vendorId: vendo?.vendor?.vendorId || vendorsrNo?.srNo,
-    date: vendo?.vendor?.date.split("T")[0] || "",
-    vendorName: vendo?.vendor?.vendorName || "",
-    contactNumber: vendo?.vendor?.contactNumber || "",
-    alternateNumber: vendo?.vendor?.alternateNumber || "",
-    contactEmail: vendo?.vendor?.contactEmail || "",
-    alternateEmail: vendo?.vendor?.alternateEmail || "",
-    productOrService: vendo?.vendor?.productOrService || "",
-    category: vendo?.vendor?.category || "",
-    productManufacture: vendo?.vendor?.productManufacture || "",
-    additionalInfo: vendo?.vendor?.additionalInfo || "",
-    bankName: vendo?.vendor?.bankName || "",
-    branchName: vendo?.vendor?.branchName || "",
-    ifscCode: vendo?.vendor?.ifscCode || "",
-    bankingName: vendo?.vendor?.bankingName || "",
+    vendorId: existing?.vendorId || vendorsrNo?.srNo || "",
+    date: existing?.date ? String(existing.date).split("T")[0] : "",
+    vendorName: existing?.vendorName || "",
+    contactNumber: existing?.contactNumber || "",
+    alternateNumber: existing?.alternateNumber || "",
+    contactEmail: existing?.contactEmail || "",
+    alternateEmail: existing?.alternateEmail || "",
+    productOrService: existing?.productOrService || "",
+    category: existing?.category || "",
+    productManufacture: existing?.productManufacture || "",
+    additionalInfo: existing?.additionalInfo || "",
+    bankName: existing?.bankName || "",
+    branchName: existing?.branchName || "",
+    ifscCode: existing?.ifscCode || "",
+    bankingName: existing?.bankingName || "",
   };
 
+  const handleSubmit = async (values, { setErrors, setSubmitting: setFormSubmitting }) => {
+    const submitValues = { ...values };
+    delete submitValues._modifiedContactNumber;
+    delete submitValues._modifiedContactEmail;
+
+    if (existing) {
+      delete submitValues._id;
+      delete submitValues.vendorId;
+      if (submitValues.contactNumber === existing.contactNumber) {
+        delete submitValues.contactNumber;
+      }
+      if (submitValues.contactEmail === existing.contactEmail) {
+        delete submitValues.contactEmail;
+      }
+    } else if (!values.vendorId) {
+      delete submitValues.vendorId;
+    }
+
+    setSubmitting(true);
+    setFormSubmitting(true);
+    try {
+      if (existing) {
+        await UpdatedVendrById(existing._id, submitValues);
+      } else {
+        await createVendor(submitValues);
+      }
+      closeDialog();
+    } catch (error) {
+      const errorData = error?.response?.data;
+      if (errorData && typeof errorData === "object") {
+        const formikErrors = {};
+        Object.keys(errorData).forEach((key) => {
+          if (key in submitValues) formikErrors[key] = errorData[key];
+        });
+        if (Object.keys(formikErrors).length > 0) {
+          setErrors(formikErrors);
+        } else {
+          toast.error(errorData.message || "Submission failed.");
+        }
+      } else {
+        toast.error(error?.message || "Unexpected error during submission.");
+      }
+    } finally {
+      setSubmitting(false);
+      setFormSubmitting(false);
+    }
+  };
+
+  const renderField = (name, label, type = "text", extra = {}) => (
+    <div>
+      <label htmlFor={name} className={labelClass}>
+        {label}
+      </label>
+      <Field id={name} name={name} type={type} className={inputClass} {...extra} />
+      <ErrorMessage name={name} component="div" className={errorClass} />
+    </div>
+  );
+
   return (
-    <>
-      <div className="fixed  w-screen inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 ">
-        <div className="bg-white h-[600px] pb-10 overflow-y-scroll scrollbar-hide rounded-2xl shadow-md w-[1000px]">
-          <div
-            style={{ backgroundImage: `url(${PASTEL})` }}
-            className="w-full py-[30px] flex rounded-t-2xl items-center justify-between h-[50px] relative"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="vendor-dialog-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeDialog();
+      }}
+    >
+      <div className="bg-white w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl shadow-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b bg-gradient-to-r from-[#E8F6FB] to-white shrink-0">
+          <h2 id="vendor-dialog-title" className="text-lg sm:text-xl font-semibold text-slate-900">
+            {existing ? "Update Vendor" : "Create / Add Vendor"}
+          </h2>
+          <button
+            type="button"
+            onClick={closeDialog}
+            aria-label="Close dialog"
+            className="p-1 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#56AAC5]"
           >
-            <h1 className="text-[#000000]  ml-96 text-opacity-22 text-2xl font-semibold">
-              {vendo ? "Update Vender" : " Create/Add Vender"}
-            </h1>
+            <IoMdClose size={26} />
+          </button>
+        </div>
 
-            <button onClick={closeDialog}>
-              <IoMdClose size={32} className="cursor-pointer mr-8" />
-            </button>
-          </div>
-
-          {/* Form  */}
-
-          <div className="pl-20">
-            <Formik
-              initialValues={initialValues}
-              enableReinitialize={true}
-              validationSchema={validationSchema}
-              validateOnChange={true}
-              validateOnBlur={true}
-              onSubmit={async (values, { setErrors }) => {
-                const submitValues = { ...values };
-                delete submitValues._modifiedContactNumber;
-                delete submitValues._modifiedContactEmail;
-                try {
-                  const submitValues = { ...values };
-
-                  if (vendo) {
-                    delete submitValues.vendorId;
-                    if (
-                      submitValues.contactNumber === vendo.vendor.contactNumber
-                    ) {
-                      delete submitValues.contactNumber;
-                    }
-                    if (
-                      submitValues.contactEmail === vendo.vendor.contactEmail
-                    ) {
-                      delete submitValues.contactEmail;
-                    }
-
-                    try {
-                      const response = await UpdatedVendrById(
-                        vendo?.vendor?._id,
-                        submitValues
-                      );
-
-                      console.log("Full Update Response:", response);
-                      closeDialog();
-                    } catch (error) {
-                      console.error("Detailed Error:", {
-                        status: error.response?.status,
-                        data: error.response?.data,
-                        message: error.message,
-                      });
-
-                      if (error.response) {
-                        const errorData = error.response.data;
-                        const formikErrors = {};
-
-                        if (typeof errorData === "object") {
-                          Object.keys(errorData).forEach((key) => {
-                            if (key in submitValues) {
-                              formikErrors[key] = errorData[key];
-                            }
-                          });
-                        } else if (typeof errorData === "string") {
-                          alert(errorData);
-                        }
-
-                        setErrors(formikErrors);
-                      } else {
-                        alert("An error occurred during update");
-                      }
-                    }
-                  } else {
-                    await createVendor(values);
-                    closeDialog();
-                  }
-                } catch (error) {
-                  console.error("Unexpected submission error:", error);
-                  alert("Unexpected error during submission");
-                }
-              }}
-            >
-              {({ values, errors, touched, setErrors, setFieldValue }) => (
-                <Form>
-                  <div className="flex space-x-4 mb-4 gap-32 mt-2">
-                    {/* Vender Id  */}
-                    {(vendo || vendorsrNo) && (
-                      <div className="flex space-x-4 mb-4 gap-32 mt-2">
-                        <div className="flex-1">
-                          <label
-                            htmlFor="VenderId"
-                            className="text-lg w-48 font-semibold"
-                          >
-                            Vendor ID
-                          </label>
-                          <Field
-                            name="vendorId"
-                            type="text"
-                            disabled
-                            value={vendo?.vendor?.vendorId || vendorsrNo?.srNo}
-                            className="px-4 ml-2 border-b-2 border-gray-300"
-                          />
-                          {/* Remove ErrorMessage for vendorId */}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Date */}
-                    <div className="flex-1">
-                      <label
-                        htmlFor="Date"
-                        className="text-lg w-48 font-semibold"
-                      >
-                        Date
+        <div className="overflow-y-auto px-5 sm:px-6 py-5">
+          <Formik
+            initialValues={initialValues}
+            enableReinitialize
+            validationSchema={validationSchema}
+            onSubmit={handleSubmit}
+          >
+            {({ setFieldValue }) => (
+              <Form className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {(existing || vendorsrNo) && (
+                    <div>
+                      <label htmlFor="vendorId" className={labelClass}>
+                        Vendor ID
                       </label>
                       <Field
-                        name="date"
-                        type="date"
-                        className=" px-4 ml-2 border-b-2 border-gray-300"
-                      />
-
-                      <ErrorMessage
-                        name="date"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Vendor Name */}
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      Vendor Name
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="vendorName"
+                        id="vendorId"
+                        name="vendorId"
                         type="text"
-                        className="w-[600px] h-[30px] px-4  border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="vendorName"
-                        component="div"
-                        className="text-red-500 text-sm"
+                        disabled
+                        value={existing?.vendorId || vendorsrNo?.srNo || ""}
+                        className={`${inputClass} bg-slate-100 text-slate-500`}
                       />
                     </div>
-                  </div>
+                  )}
+                  {renderField("date", "Date", "date")}
+                </div>
 
-                  {/* Contact Number */}
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
+                {renderField("vendorName", "Vendor Name")}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="contactNumber" className={labelClass}>
                       Contact Number
                     </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="contactNumber"
-                        type="text" // Change to 'text' to prevent issues with leading zeros
-                        onChange={(e) => {
-                          const value = e.target.value;
-
-                          // Allow only numbers and restrict to 10 characters
-                          if (/^\d*$/.test(value) && value.length <= 10) {
-                            setFieldValue("contactNumber", value);
-                            setFieldValue("_modifiedContactNumber", true);
-                          }
-                        }}
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="contactNumber"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
+                    <Field
+                      id="contactNumber"
+                      name="contactNumber"
+                      type="text"
+                      inputMode="numeric"
+                      className={inputClass}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^\d*$/.test(value) && value.length <= 10) {
+                          setFieldValue("contactNumber", value);
+                          setFieldValue("_modifiedContactNumber", true);
+                        }
+                      }}
+                    />
+                    <ErrorMessage name="contactNumber" component="div" className={errorClass} />
                   </div>
-
-                  {/* Alternate Number */}
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
+                  <div>
+                    <label htmlFor="alternateNumber" className={labelClass}>
                       Alternate Number
                     </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="alternateNumber"
-                        type="text" // Changed to 'text' for consistency with Contact Number
-                        onChange={(e) => {
-                          const value = e.target.value;
-
-                          // Allow only numbers and restrict to 10 characters
-                          if (/^\d*$/.test(value) && value.length <= 10) {
-                            setFieldValue("alternateNumber", value); // Set the value
-                          }
-                        }}
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="alternateNumber"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
+                    <Field
+                      id="alternateNumber"
+                      name="alternateNumber"
+                      type="text"
+                      inputMode="numeric"
+                      className={inputClass}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^\d*$/.test(value) && value.length <= 10) {
+                          setFieldValue("alternateNumber", value);
+                        }
+                      }}
+                    />
+                    <ErrorMessage name="alternateNumber" component="div" className={errorClass} />
                   </div>
+                </div>
 
-                  {/* Contact Email */}
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="contactEmail" className={labelClass}>
                       Contact Email
                     </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="contactEmail"
-                        type="email"
-                        onChange={(e) => {
-                          // Set the value
-                          setFieldValue("contactEmail", e.target.value);
-                          // Mark as modified
-                          setFieldValue("_modifiedContactEmail", true);
-                        }}
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="contactEmail"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
+                    <Field
+                      id="contactEmail"
+                      name="contactEmail"
+                      type="email"
+                      className={inputClass}
+                      onChange={(e) => {
+                        setFieldValue("contactEmail", e.target.value);
+                        setFieldValue("_modifiedContactEmail", true);
+                      }}
+                    />
+                    <ErrorMessage name="contactEmail" component="div" className={errorClass} />
                   </div>
+                  {renderField("alternateEmail", "Alternate Email", "email")}
+                </div>
 
-                  {/* Alternate Email */}
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      Alternate Email
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="alternateEmail"
-                        type="email"
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="alternateEmail"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Product/Services */}
-
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="productOrService" className={labelClass}>
                       Product/Services
                     </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="productOrService"
-                        as="select"
-                        className="w-[600px] h-[30px] px-4  border border-gray-300 rounded-md"
-                      >
-                        <option value="" disabled selected>
-                          Product/Service
+                    <Field id="productOrService" name="productOrService" as="select" className={inputClass}>
+                      <option value="" disabled>
+                        Select Product/Service
+                      </option>
+                      {stockName?.products?.map((type, index) => (
+                        <option key={index} value={type}>
+                          {type}
                         </option>
-                        {stockName?.products?.map((type, index) => (
-                          <option key={index} value={type}>
-                            {type}
-                          </option>
-                        ))}
-                      </Field>
-                      <ErrorMessage
-                        name="productOrService"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
+                      ))}
+                    </Field>
+                    <ErrorMessage name="productOrService" component="div" className={errorClass} />
                   </div>
-
-                  {/* Category */}
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
+                  <div>
+                    <label htmlFor="category" className={labelClass}>
                       Category
                     </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="category"
-                        as="select"
-                        className="w-[600px] h-[30px] px-4  border border-gray-300 rounded-md"
-                      >
-                        <option value="" disabled>
-                          Select a Category
+                    <Field id="category" name="category" as="select" className={inputClass}>
+                      <option value="" disabled>
+                        Select a Category
+                      </option>
+                      {productTypes?.productTypes?.map((type, index) => (
+                        <option key={index} value={type}>
+                          {type}
                         </option>
-                        {productTypes?.productTypes?.map((type, index) => (
-                          <option key={index} value={type}>
-                            {type}
-                          </option>
-                        ))}
-                      </Field>
-                      <ErrorMessage
-                        name="category"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
+                      ))}
+                    </Field>
+                    <ErrorMessage name="category" component="div" className={errorClass} />
                   </div>
+                </div>
 
-                  {/* productManufacture */}
+                {renderField("productManufacture", "Product Manufacture")}
+                {renderField("additionalInfo", "Additional Information")}
 
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      Product Manufacture
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="productManufacture"
-                        type="text"
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="productManufacture"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {renderField("bankName", "Bank Name")}
+                  {renderField("branchName", "Branch Name")}
+                  {renderField("ifscCode", "IFSC Code")}
+                  {renderField("bankingName", "Banking Name")}
+                </div>
 
-                  {/* Aditional Information  */}
-
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      Aditional Informations
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="additionalInfo"
-                        type="text"
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="additionalInfo"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Bank Information  */}
-
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      Bank Name
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="bankName"
-                        type="text"
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="bankName"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Branch Name  */}
-
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      Branch Name
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="branchName"
-                        type="text"
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="branchName"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* IFSC Code  */}
-
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      IFSC Code
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="ifscCode"
-                        type="text"
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="ifscCode"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Banking Name  */}
-
-                  <div className="mb-4 flex gap-10">
-                    <label className="text-lg w-48 font-semibold">
-                      Banking Name
-                    </label>
-                    <div className="flex flex-col">
-                      <Field
-                        name="bankingName"
-                        type="text"
-                        className="w-[600px] h-[30px] px-4 py-2 border border-gray-300 rounded-md"
-                      />
-                      <ErrorMessage
-                        name="bankingName"
-                        component="div"
-                        className="text-red-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex justify-center gap-4 space-x-4 ">
-                    {/* BUTTONS  */}
-                    <button
-                      type="submit"
-                      className="px-8 py-2 border-2 bg-[#56AAC5] font-bold text-black rounded-lg shadow-lg"
-                    >
-                      {vendo ? "Update" : "ADD"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setErrors({});
-                        closeDialog();
-                      }}
-                      className="px-8 py-2 border-2 font-bold text-black rounded-lg shadow-lg hover:bg-gray-200"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </Form>
-              )}
-            </Formik>
-          </div>
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4 border-t">
+                  <button
+                    type="button"
+                    onClick={closeDialog}
+                    className="px-5 py-2.5 rounded-lg border border-slate-300 font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-6 py-2.5 rounded-lg bg-[#3D9DB8] font-semibold text-white hover:bg-[#328FA9] disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {submitting ? "Saving..." : existing ? "Update" : "Add Vendor"}
+                  </button>
+                </div>
+              </Form>
+            )}
+          </Formik>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { styled } from "@mui/material/styles";
 import { useFormik } from "formik";
 import { IoMdClose } from "react-icons/io";
@@ -83,8 +83,8 @@ const AddNewProposalDialog = ({ onClose, data }) => {
     fetchResponsibleDepartments();
     fetchProposalTypes();
     fetchProposalSrNo();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
-  console.log("proposalSrNo", proposalSrNo);
 
   const formatDate = (date) => {
     return date ? new Date(date).toISOString().split("T")[0] : "";
@@ -114,7 +114,6 @@ const AddNewProposalDialog = ({ onClose, data }) => {
     },
     validationSchema: validationSchema,
     onSubmit: async (values) => {
-      console.log("values", values);
       try {
         const formData = new FormData();
         formData.append("subject", values.subject);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Eye } from "lucide-react";
 import debounce from "lodash/debounce";
 import Pagination from "../../../../components/common/Pagination";
@@ -23,17 +23,20 @@ const AllInventory = () => {
 
   useEffect(() => {
     fetchAllProducts(page, limit);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
-  const debouncedSearch = useCallback(
-    debounce((values) => {
-      if (values.productName) {
-        fetchSearchAllProducts(values);
-      } else {
-        fetchAllProducts(page, limit);
-      }
-    }, 500),
-    []
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((values) => {
+        if (values.productName) {
+          fetchSearchAllProducts(values);
+        } else {
+          fetchAllProducts(page, limit);
+        }
+      }, 500),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hook callbacks are recreated on every render
+    [page, limit]
   );
 
   const formik = useFormik({
@@ -82,8 +85,8 @@ const AllInventory = () => {
     { field: "productType", header: "Item Group", sortable: true },
     { field: "date", header: "Added On", sortable: true },
     { field: "quantity", header: "Quantity Unit", sortable: true },
-    { field: "companyPrice", header: "Price", sortable: true },
-{
+          { field: "companyPrice", header: "Price", sortable: true },
+      {
         field: "action",
         header: "Action",
         body: (row) => (
@@ -102,17 +105,21 @@ const AllInventory = () => {
   ];
 
   return (
-    <div className="container mx-auto">
+    <div className="w-full">
       <BreadCrumb paths={breadcrumbPaths} />
 
-      <div className="bg-white shadow-lg rounded-xl p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: theme?.accentColor || "#2D3748" }}>
+      <div className="bg-white shadow-lg rounded-xl p-4 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-6">
+          <h1
+            className="text-xl sm:text-2xl font-bold"
+            style={{ color: theme?.accentColor || "#2D3748" }}
+          >
             All Inventory
           </h1>
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <input
-              className="w-[300px] h-10 border border-gray-300 rounded-full pl-12 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              aria-label="Search by product name"
+              className="w-full sm:w-[300px] h-10 border border-gray-300 rounded-full pl-12 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               type="text"
               value={formik.values.productName}
               onChange={handleSearchChange}

@@ -1,188 +1,148 @@
-import { ChevronDown, Download, FileSpreadsheet, SquarePen, Printer } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import useReports from "../../../hooks/reports/useReports";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { toast } from "react-toastify";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
-import DataTable from "react-data-table-component";
+import useReports from "../../../hooks/reports/useReports";
+import Table from "../../../components/common/Table";
+import Button from "../../../components/common/Button";
+import BreadCrumb from "../../../components/common/BreadCrumb";
+import { useTheme } from "../../../hooks/theme/useTheme";
 
 const columns = [
-  { name: "Sales Person", selector: (row) => row.name, sortable: true },
-  { name: "Distributer", selector: (row) => row.distributer, sortable: true },
-  { name: "Product", selector: (row) => row.Product, sortable: true },
-  { name: "Date", selector: (row) => row.date, sortable: false, },
-  { name: "No. of Products Sold", selector: (row) => row.noOfProduct, sortable: false, },
-  { name: "Region", selector: (row) => row.region, sortable: true },
-  { name: "Company", selector: (row) => row.company, sortable: true },
+  { field: "name", header: "Sales Person", sortable: true, body: (r) => r?.name || "—" },
+  { field: "distributer", header: "Distributer", sortable: true, body: (r) => r?.distributer || "—" },
+  { field: "Product", header: "Product", sortable: true, body: (r) => r?.Product || "—" },
+  { field: "date", header: "Date", body: (r) => r?.date || "—" },
+  { field: "noOfProduct", header: "No. of Products Sold", body: (r) => r?.noOfProduct ?? "—" },
+  { field: "region", header: "Region", sortable: true, body: (r) => r?.region || "—" },
+  { field: "company", header: "Company", sortable: true, body: (r) => r?.company || "—" },
 ];
 
 const Reports = () => {
-  const { fetchAllReports, allReport } = useReports();
+  const { theme } = useTheme();
   const navigate = useNavigate();
-  console.log("allReport", allReport);
+  const { loading, fetchAllReports, allReport } = useReports();
+  const pdfRef = useRef(null);
 
   useEffect(() => {
     fetchAllReports();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [sortedData, setSortedData] = useState(allReport);
-
-  const handleSort = (column, sortDirection) => {
-    const sorted = [...sortedData].sort((a, b) => {
-      if (a[column.selector(a)] < b[column.selector(b)]) return sortDirection === 'asc' ? -1 : 1;
-      if (a[column.selector(a)] > b[column.selector(b)]) return sortDirection === 'asc' ? 1 : -1;
-      return 0;
-    });
-    setSortedData(sorted);
-  };
-
-  const handleGraphButton = () => {
-    navigate("/reports/sellsreports");
-  };
+  const reports = useMemo(() => (Array.isArray(allReport) ? allReport : []), [allReport]);
 
   const handleDownloadPDF = async () => {
-    const targetDiv = document.getElementById("pdf-content");
-
-    if (!targetDiv) {
-      alert("Div not found!");
+    const target = pdfRef.current;
+    if (!target) {
+      toast.error("Report content not found.");
       return;
     }
-
+    const toastId = toast.loading("Generating PDF...");
     try {
-      // Capture the content of the div as a canvas with reduced quality
-      const canvas = await html2canvas(targetDiv, {
-        scale: 1.8, // Reduced from 2 to decrease resolution
+      const canvas = await html2canvas(target, {
+        scale: 1.8,
         useCORS: true,
-        logging: false, // Disable logging
-        imageTimeout: 0, // Remove timeout
-        allowTaint: true, // Allow cross-origin images
-        quality: 0.9, // Reduce image quality (0-1 range)
+        logging: false,
+        imageTimeout: 0,
+        allowTaint: true,
       });
-
-      // Convert the canvas to a compressed image
-      const imageData = canvas.toDataURL("image/jpeg", 0.7); // Lower quality JPEG
-
-      // Create a new PDF instance in landscape mode
+      const imageData = canvas.toDataURL("image/jpeg", 0.7);
       const pdf = new jsPDF("l", "mm", "a4");
-
-      // Get landscape A4 dimensions
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
-
-      // Calculate image dimensions to fit the page
       const imageAspectRatio = canvas.width / canvas.height;
       const pdfAspectRatio = pdfWidth / pdfHeight;
 
-      let finalWidth, finalHeight;
+      let finalWidth;
+      let finalHeight;
       if (imageAspectRatio > pdfAspectRatio) {
-        // Image is wider relative to height
         finalWidth = pdfWidth;
         finalHeight = pdfWidth / imageAspectRatio;
       } else {
-        // Image is taller relative to width
         finalHeight = pdfHeight;
         finalWidth = pdfHeight * imageAspectRatio;
       }
-
-      // Calculate positioning to center the image
       const x = (pdfWidth - finalWidth) / 2;
       const y = (pdfHeight - finalHeight) / 2;
 
-      // Add the compressed image to the PDF with lower quality
-      pdf.addImage(imageData, "JPEG", x, y, finalWidth, finalHeight,
-      );
-
-      const filename = `${allReport.map((r) => r.name).join(", ")}-sales-reports.pdf`;
-      pdf.save(filename || "sales-reports.pdf");
-    } catch (error) {
-      console.error("Failed to generate PDF", error);
-      alert("Failed to generate PDF");
+      pdf.addImage(imageData, "JPEG", x, y, finalWidth, finalHeight);
+      pdf.save("sales-reports.pdf");
+      toast.update(toastId, {
+        render: "PDF downloaded.",
+        type: "success",
+        isLoading: false,
+        autoClose: 2500,
+      });
+    } catch {
+      toast.update(toastId, {
+        render: "Failed to generate PDF.",
+        type: "error",
+        isLoading: false,
+        autoClose: 3000,
+      });
     }
   };
 
-  return (
-    <div
-      className="p-2 min-h-screen"
-      style={{ backgroundColor: "rgb(229, 228, 224)" }}
-    >
-      {/* Header Section */}
-      <div className="p-4 rounded-lg bg-white">
-        <div className="flex justify-between items-center gap-4">
-          {/* First Item: Heading */}
-          <div className="flex-1">
-            <h1 className="text-xl font-semibold text-black">All Reports</h1>
-          </div>
+  const handlePrint = () => {
+    window.print();
+  };
 
-          {/* Second Item: Button */}
-          <div className="flex-1 flex justify-center">
-            <button
-              className="px-4 py-2 bg-[#56AAC5] text-white rounded font-semibold"
-              onClick={handleGraphButton}
-            >
-              View in Graph
-            </button>
-          </div>
+  const cardStyle = {
+    backgroundColor: theme?.cardBg || "#FFFFFF",
+    borderColor: theme?.cardBorder || "#E5EAF0",
+  };
+
+  return (
+    <div className="space-y-4">
+      <BreadCrumb paths={[{ label: "Reports" }]} />
+
+      <div
+        className="rounded-2xl border shadow-sm p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        style={cardStyle}
+      >
+        <h1 className="text-xl sm:text-2xl font-bold" style={{ color: theme?.pageTitle || "#17365D" }}>
+          All Reports
+        </h1>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            label="View in Graph"
+            variant="primary"
+            onClick={() => navigate("/reports/sellsreports")}
+          />
         </div>
       </div>
 
-      {/* Table Section */}
-      <div id="pdf-content" className="bg-white rounded-lg shadow mb-0 mt-3 pb-1 p-4">
-        <DataTable
-          title="All Reports"
-          columns={columns}
-          data={sortedData}
-          onSort={handleSort}
-          pagination
-          highlightOnHover
-        />
-      </div>
-
-      {/* Footer Section */}
-      <div
-        className="p-4 rounded-lg bg-white"
-        style={{ backgroundColor: "rgb(229, 228, 224)" }}
-      >
-        <div className="flex justify-between items-center">
-          <div className="flex gap-4">
-            {/* PDF Button */}
-            <button className="flex items-center justify-center gap-2 px-2 py-1 bg-[#FFCFCF] text-black font-semibold rounded-lg shadow-[0px_4px_4.2px_0px_#00000040] hover:bg-[#FFBFBF] text-sm"
-             onClick={handleDownloadPDF}
+      <div ref={pdfRef} id="pdf-content" className="rounded-2xl border shadow-sm p-4 space-y-4" style={cardStyle}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold" style={{ color: theme?.headingColor || "#17365D" }}>
+            Sales Reports
+          </h2>
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <button
+              type="button"
+              onClick={handleDownloadPDF}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-100 text-sm font-semibold text-rose-900 hover:bg-rose-200"
             >
-              PDF <Download className="font-bold" size={14} />
+              PDF <Download size={14} />
             </button>
-
-            {/* Print Button */}
-            <button className="flex items-center justify-center gap-2 px-2 py-1 bg-[#A6F7AE]/80 text-black font-semibold rounded-lg shadow-[0px_4px_4.2px_0px_#00000040] hover:bg-[#92E29C]/80 text-sm">
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-100 text-sm font-semibold text-emerald-900 hover:bg-emerald-200"
+            >
               Print <Printer size={14} />
             </button>
           </div>
-
-          <div className="flex items-center bg-white rounded-lg">
-            {/* Previous Button */}
-            <button className="px-2 py-1 border border-gray-300 text-gray-500 bg-white rounded-bl-md rounded-tl-md text-sm">
-              &lt;
-            </button>
-
-            {/* Page Numbers */}
-            {[1, 2, 3, "...", 8, 9, 10].map((item, index) => (
-              <button
-                key={index}
-                className={`px-2 py-1 text-sm
-        ${item === 1 // Replace `1` with the dynamic selected page
-                    ? "border border-blue-500 text-blue-600 bg-blue-500/40"
-                    : "border border-gray-300 text-gray-500 bg-white"
-                  }`}
-              >
-                {item}
-              </button>
-            ))}
-
-            {/* Next Button */}
-            <button className="px-2 py-1 border border-gray-300 text-gray-500 bg-white rounded-tr-md rounded-br-md text-sm">
-              &gt;
-            </button>
-          </div>
         </div>
+
+        <Table
+          data={reports}
+          columns={columns}
+          loading={loading}
+          emptyMessage="No reports found."
+        />
       </div>
     </div>
   );

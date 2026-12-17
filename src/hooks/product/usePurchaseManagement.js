@@ -1,4 +1,3 @@
-import React from "react";
 import { useRecoilState } from "recoil";
 import { useState } from "react";
 import useFetch from "../useFetch";
@@ -58,7 +57,6 @@ const usePurchase = () => {
       });
       if (res?.data) {
         setPurchaseOrders(res.data);
-        console.log("All Purchase Order Details:", res.data);
       }
     } catch (error) {
       console.error("Error while fetching purchase orders:", error);
@@ -76,7 +74,6 @@ const usePurchase = () => {
       });
       if (res) {
         setPurchaseOrderDetails(res);
-        console.log("Purchase Order Details:", res);
       }
     } catch (error) {
       console.error("Error while fetching Purchase Order by ID:", error);
@@ -94,12 +91,9 @@ const usePurchase = () => {
         data: data,
       });
 
-      console.log("API Response:", response); // Log the response here
-
       if (response?.success) {
         const successMessage =
-          success.response?.data?.message ||
-          "Purchase Order Created Successfully";
+          response?.message || "Purchase Order Created Successfully";
         toast.success(successMessage);
         //toast.success(response?.message);
         fetchAllPurchaseOrders(); // Refresh purchase orders list
@@ -130,7 +124,6 @@ const usePurchase = () => {
 
       if (res?.data) {
         setPurchaseOrders(res.data);
-        console.log("Filtered Purchase Order Details:", res.data);
       } else {
         console.warn("No data found or unexpected response structure");
         setPurchaseOrders([]); // Clear the list if no results
@@ -157,7 +150,6 @@ const usePurchase = () => {
       });
 
       if (res) {
-        console.log("Specific Purchase Order Details:", res);
         // Optionally set specific order details if needed
         setPurchaseOrderDetails(res);
       } else {
@@ -179,7 +171,6 @@ const usePurchase = () => {
 
       if (res?.terms) {
         setPurchaseOrderTerms(res.terms);
-        console.log("Purchase Order Terms:", res.terms);
         return res.terms;
       } else {
         console.warn("No terms and conditions found");
@@ -223,7 +214,6 @@ const usePurchase = () => {
       if (res) {
         setLoading(false);
         setUpdatePurchaseOrderDetails(res);
-        console.log("Updated Purchase Order Details:", res);
       }
     } catch (error) {
       console.error("Error while updating Purchase Order details:", error);

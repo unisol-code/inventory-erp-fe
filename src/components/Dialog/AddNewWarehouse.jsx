@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect } from "react";
 import * as Yup from "yup";
 import { Formik, Form, Field, FieldArray } from "formik";
 import PASTEL from "../../assets/images/newWarehouse-pastel.png";
@@ -58,24 +58,20 @@ const validationSchema = Yup.object().shape({
 });
 
 function AddNewWarehouse({ onClose }) {
-  const [materials, setMaterials] = useState([{ name: "", quantity: "" }]);
 
   const {
     fetchNewIdNumber,
     idNumber,
     createWareHouse,
-    addWareHouse,
     fetchWarehouseTypes,
     warehouseType,
   } = useWarehouseManagement();
-  console.log("Res new warehouse: ", addWareHouse);
-  console.log("Res warehouse type: ", warehouseType);
 
   useEffect(() => {
     fetchNewIdNumber();
     fetchWarehouseTypes();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
-  console.log("idNumber: ", idNumber?.ID);
 
   const initialValues = {
     warehouseID: idNumber?.ID,
@@ -117,7 +113,6 @@ function AddNewWarehouse({ onClose }) {
             initialValues={initialValues}
             validationSchema={validationSchema}
             onSubmit={(values) => {
-              console.log("Values: ", values);
               createWareHouse(values);
             }}
           >
@@ -366,7 +361,7 @@ function AddNewWarehouse({ onClose }) {
                       Stored Material Name
                     </h2>
                     <FieldArray name="storedMaterials">
-                      {({ insert, remove, push }) => (
+                      {({ remove, push }) => (
                         <>
                           {values.storedMaterials.map((material, index) => (
                             <div

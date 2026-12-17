@@ -1,4 +1,4 @@
-import { useRecoilState, useSetRecoilState } from "recoil";
+import { useRecoilState } from "recoil";
 import conf from "../../config/index";
 import { useState } from "react";
 import { fixProductsByIDAtom, similarProductsAtom } from "../../state/inventory/allInventoryState";
@@ -22,8 +22,7 @@ const useAllInventory = () => {
         setSimilarProducts(res);
       }
     } catch (error) {
-      // eslint-disable-next-line no-console
-      console.log(error);
+       
       setErrors(error?.response?.data?.error);
     } finally {
       setLoading(false); // Ensure loading state is cleared after operation

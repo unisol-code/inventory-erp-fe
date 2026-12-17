@@ -1,4 +1,3 @@
-import React from "react";
 import { useRecoilState } from "recoil";
 import { useState } from "react";
 import useFetch from "../useFetch";
@@ -22,7 +21,7 @@ const useClientManagement = () => {
   const [clientsByQuery, setClientsByQuery] =
     useRecoilState(clientsByQueryAtom);
   const [clientsById, setClientsById] = useRecoilState(clientByIdAtom);
-  const [updateClientDetails, setUpdateClientDetails] = useRecoilState(
+  const [updateClientDetails] = useRecoilState(
     updateClientDetailsAtom
   );
   const [newSrNo, setNewSrNo] = useRecoilState(newSrNumberAtom);

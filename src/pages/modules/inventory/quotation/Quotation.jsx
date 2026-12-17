@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Eye } from "lucide-react";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CreateNewQuotationDialog from "../../../../components/Dialog/CreateNewQuotationDialog";
@@ -7,7 +7,6 @@ import Pagination from "../../../../components/common/Pagination";
 import Button from "../../../../components/common/Button";
 import Table from "../../../../components/common/Table";
 import BreadCrumb from "../../../../components/common/BreadCrumb";
-import { debounce } from "lodash";
 import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../../hooks/theme/useTheme";
@@ -17,13 +16,7 @@ const Quotation = () => {
   const [limit, setLimit] = useState(10);
   const [isQuotationDialogOpen, setIsQuotationDialogOpen] = useState(false);
   const { theme } = useTheme();
-  const {
-    fetchQuotationList,
-    fetchSearchQuotation,
-    quotationsList,
-    loading,
-    deleteQuotation,
-  } = useQuotation();
+  const { fetchQuotationList, quotationsList, loading, deleteQuotation } = useQuotation();
   const navigate = useNavigate();
 
   const formik = useFormik({
@@ -31,32 +24,19 @@ const Quotation = () => {
       quotationName: "",
     },
     onSubmit: (values) => {
-      if (values.quotationName) {
-        fetchSearchQuotation(values);
-      } else {
-        fetchQuotationList(page, limit);
-      }
+      fetchQuotationList(1, limit, values.quotationName);
     },
   });
 
   useEffect(() => {
     fetchQuotationList(page, limit, formik.values.quotationName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, limit, formik.values.quotationName]);
-
-  const debouncedSearch = useCallback(
-    debounce((values) => {
-      if (values.quotationName) {
-        fetchSearchQuotation({ ...values, page, limit });
-      }
-    }, 500),
-    [fetchSearchQuotation, page, limit]
-  );
 
   const handleSearchChange = (e) => {
     const { value } = e.target;
     formik.setFieldValue("quotationName", value);
     setPage(1);
-    debouncedSearch({ quotationName: value });
   };
 
   const handlePageChange = (newPage) => {
@@ -112,15 +92,18 @@ const Quotation = () => {
   ];
 
   return (
-    <div className="container mx-auto">
+    <div className="w-full">
       <BreadCrumb paths={breadcrumbPaths} />
 
-      <div className="bg-white shadow-lg rounded-xl p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: theme?.accentColor || "#2D3748" }}>
+      <div className="bg-white shadow-lg rounded-xl p-4 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-6">
+          <h1
+            className="text-xl sm:text-2xl font-bold"
+            style={{ color: theme?.accentColor || "#2D3748" }}
+          >
             Quotation
           </h1>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             <Button
               label="Create"
               icon="pi pi-plus"
@@ -128,9 +111,10 @@ const Quotation = () => {
               onClick={() => setIsQuotationDialogOpen(true)}
               className="h-10 px-5"
             />
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <input
-                className="w-[300px] h-10 border border-gray-300 rounded-full pl-12 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                aria-label="Search by quotation name"
+                className="w-full sm:w-[300px] h-10 border border-gray-300 rounded-full pl-12 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 type="text"
                 value={formik.values.quotationName}
                 onChange={handleSearchChange}

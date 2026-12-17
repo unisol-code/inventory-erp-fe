@@ -211,7 +211,6 @@ const useDashboard = () => {
         url: `${conf.apiBaseUrl}warehouse/getWarehousePercentages`,
       });
       if (res) {
-        console.log("warehouse percentage response", res);
         setLoading(false);
         setWarehousePercentages(res);
       }

@@ -1,33 +1,63 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { GoAlert } from "react-icons/go";
 import Horizontal3DBarGraph from "../../../components/common/3DbarGraph";
 import Pagination from "../../../components/common/Pagination";
 import Table from "../../../components/common/Table";
+import FilterByDateRange from "../../../components/common/FilterByDateRange";
+import AddNewProductDialog from "../../../components/Dialog/AddNewProductDialog";
+import AddNewPurchaseDialog from "../../../components/Dialog/AddNewPurchaseDialog";
+import PieChart from "../../../components/common/DonutPieChart";
 import totalInventoryIcon from "../../../assets/icons/rupees.png";
 import totalOrders from "../../../assets/icons/total orders.png";
 import pendingOrders from "../../../assets/icons/pending orders.png";
 import recentOrdersLogo from "../../../assets/icons/recent orders.png";
-//import lowStockAlert from "../../../assets/icons/low stock alert.jpg";
 import replenishmentActionsLogo from "../../../assets/icons/replenishment actions.jpg";
-import AddNewProductDialog from "../../../components/Dialog/AddNewProductDialog";
-import { useEffect, useState } from "react";
-import CreateNewOrderDialog from "../../../components/Dialog/CreateNewOrderDialog";
 import useDashboard from "../../../hooks/dashboard/useDashboard";
 import { useTheme } from "../../../hooks/theme/useTheme";
-import PieChart from "../../../components/common/DonutPieChart";
-import { GoAlert } from "react-icons/go";
-import { RiMistFill } from "react-icons/ri";
-import { Menu, MenuItem } from "@mui/material";
-import FilterByDateRange from "../../../components/common/FilterByDateRange";
 import useProductManagement from "../../../hooks/product/useProductManagement";
-import AddNewPurchaseDialog from "../../../components/Dialog/AddNewPurchaseDialog";
-import SellsReports from "../reports/SellsReports";
-import { useNavigate } from "react-router-dom";
+
+const EMPTY_FILTERS = { fromDate: "", toDate: "" };
+
+const formatValue = (value) => {
+  if (value === undefined || value === null || value === "") return "—";
+  return value;
+};
+
+const productColumns = [
+  { field: "srNo", header: "Product Id", minWidth: "90px" },
+  { field: "productName", header: "Product Name", minWidth: "160px" },
+  { field: "quantity", header: "Quantity", minWidth: "90px" },
+  { field: "date", header: "Date", minWidth: "110px" },
+  { field: "companyPrice", header: "Price", minWidth: "90px" },
+];
+
+const quotationColumns = [
+  { key: "quotationNo", label: "Quotation ID", align: "center" },
+  { key: "quotationDate", label: "Date", align: "center" },
+  { key: "productName", label: "Product Name", align: "center" },
+  { key: "quantity", label: "Quantity", align: "center" },
+  { key: "companyAddress", label: "Location", align: "center" },
+];
+
+const tenderColumns = [
+  { key: "tenderID", label: "Tender ID", align: "center" },
+  { key: "issueDate", label: "Date", align: "center" },
+  { key: "stockName", label: "Product Name", align: "center" },
+  { key: "quantity", label: "Quantity", align: "center" },
+  { key: "location", label: "Location", align: "center" },
+];
+
 const InventoryDashboard = () => {
-  const [isAddNewPurchaseDialogOpen, setIsAddNewPurchaseDialogOpen] =
-    useState(false);
-  /* const [activeColumn, setActiveColumn] = useState([]);
-  const [activeList, setActiveList] = useState([]); */
+  const navigate = useNavigate();
+  const { switchTheme, theme } = useTheme();
+  const primaryColor = theme?.buttonPrimary || theme?.primaryColor || "#4FA8E5";
+  const accentColor = theme?.accentColor || "#1C5CD6";
 
   const [timeframe, setTimeframe] = useState("Monthly");
+  const [selectedCompanyName, setSelectedCompanyName] = useState(
+    sessionStorage.getItem("selectedCompanyName") || ""
+  );
   const [activities, setActivities] = useState("latestTenders");
   const [graphToggle, setGraphToggle] = useState("inventoryLevels");
   const [productPage, setProductPage] = useState(1);
@@ -36,7 +66,12 @@ const InventoryDashboard = () => {
   const [quotationLimit, setQuotationLimit] = useState(5);
   const [tenderPage, setTenderPage] = useState(1);
   const [tenderLimit, setTenderLimit] = useState(5);
-  const navigate = useNavigate();
+  const [isAddProductDialogOpen, setIsAddProductDialogOpen] = useState(false);
+  const [isAddPurchaseDialogOpen, setIsAddPurchaseDialogOpen] = useState(false);
+  const [, setTotalOrderFilters] = useState(EMPTY_FILTERS);
+  const [, setRecentOrderFilters] = useState(EMPTY_FILTERS);
+  const [, setLowInventoryFilters] = useState(EMPTY_FILTERS);
+  const [, setReplenishmentFilters] = useState(EMPTY_FILTERS);
 
   const {
     fetchAllCompany,
@@ -47,7 +82,6 @@ const InventoryDashboard = () => {
     fetchLowInventoryProduct,
     fetchLatestQuotation,
     fetchLatestTender,
-    fetchWarehousePercentages,
     allCompany,
     totalInventoryValue,
     totalOrder,
@@ -56,684 +90,470 @@ const InventoryDashboard = () => {
     lowInventoryProduct,
     latestQuotation,
     latestTender,
-    warehousePercentages,
   } = useDashboard();
   const { fetchAllProducts, allProducts } = useProductManagement();
-  const { switchTheme, theme } = useTheme();
-  const [isAddProductDialogOpen, setIsAddProductDialogOpen] = useState(false);
-  const [isCreateOrderDialogOpen, setIsCreateOrderDialogOpen] = useState(false);
-  const [totalOrderFilters, setTotalOrderFilters] = useState({
-    fromDate: "",
-    toDate: "",
-  });
-  const [recentOrderFilters, setRecentOrderFilters] = useState({
-    fromDate: "",
-    toDate: "",
-  });
-  const [lowInventoryProductFilters, setLowInventoryProductFilters] = useState({
-    fromDate: "",
-    toDate: "",
-  });
-  const [replenishmentActionsFilters, setReplenishmentActionsFilters] =
-    useState({
-      fromDate: "",
-      toDate: "",
-    });
+
   useEffect(() => {
-    fetchTotalOrder(totalOrderFilters);
-    fetchRecentOrders(recentOrderFilters);
-    fetchReplenishmentActions(replenishmentActionsFilters);
-    fetchLowInventoryProduct(lowInventoryProductFilters);
+    fetchTotalOrder(EMPTY_FILTERS);
+    fetchRecentOrders(EMPTY_FILTERS);
+    fetchReplenishmentActions(EMPTY_FILTERS);
+    fetchLowInventoryProduct(EMPTY_FILTERS);
     fetchLatestQuotation(quotationPage, quotationLimit);
     fetchLatestTender(tenderPage, tenderLimit);
     fetchAllProducts(productPage, productLimit);
-  }, []);
-
-  useEffect(() => {
     fetchAllCompany();
     fetchTotalInventoryValue();
-    //fetchWarehousePercentages();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-select logged-in company and apply theme
+  // Auto-select the logged-in company and apply its theme
   useEffect(() => {
-    if (allCompany && allCompany.length > 0) {
-      const loggedInCompanyId = sessionStorage.getItem("selectedCompanyId");
-      const loggedInCompanyName = sessionStorage.getItem("selectedCompanyName");
-      
-      if (loggedInCompanyId && loggedInCompanyName) {
-        const matchedCompany = allCompany.find(
-          (c) => c._id === loggedInCompanyId || c.name === loggedInCompanyName
-        );
-        if (matchedCompany) {
-          sessionStorage.setItem("theme", matchedCompany.name);
-          switchTheme(matchedCompany.name);
-        }
+    if (!allCompany || allCompany.length === 0) return;
+    const loggedInCompanyId = sessionStorage.getItem("selectedCompanyId");
+    const loggedInCompanyName = sessionStorage.getItem("selectedCompanyName");
+    if (loggedInCompanyId && loggedInCompanyName) {
+      const matchedCompany = allCompany.find(
+        (c) => c._id === loggedInCompanyId || c.name === loggedInCompanyName
+      );
+      if (matchedCompany) {
+        sessionStorage.setItem("theme", matchedCompany.name);
+        sessionStorage.setItem("companyId", matchedCompany._id);
+        sessionStorage.setItem("companyName", matchedCompany.name);
+        sessionStorage.setItem("selectedCompanyId", matchedCompany._id);
+        sessionStorage.setItem("selectedCompanyName", matchedCompany.name);
+        setSelectedCompanyName(matchedCompany.name);
+        switchTheme(matchedCompany.name);
       }
     }
   }, [allCompany, switchTheme]);
 
-  console.log("totalOrder : ", totalOrder);
-  console.log("totalInventoryValue :", totalInventoryValue);
-  console.log("recentOrders :", recentOrders);
-  console.log("replenishmentActions :", replenishmentActions);
-  console.log("latestQuotation :", latestQuotation);
-  console.log("latestTender :", latestTender);
-  console.log("allProducts :", allProducts);
-  //console.log("warehousePercentages :", warehousePercentages);
-
-  const onProductPageChange = (data) => {
-    console.log("data", data);
-    setProductPage(data);
-    fetchAllProducts(data, productLimit);
-  };
-
-  const onProductItemsPerPageChange = (data) => {
-    setProductLimit(data);
-    fetchAllProducts(productPage, data);
-  };
-
-  const barData = [
-    { name: "Group A", value: 400 },
-    { name: "Group B", value: 300 },
-    { name: "Group C", value: 300 },
-    { name: "Group D", value: 200 },
-  ];
-  const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"];
-
-  const productColumns = [
-    {
-      key: "srNo",
-      label: "Product Id",
-      minWidth: 60,
-      minHeight: 40,
-      align: "center",
-    },
-    {
-      key: "productName",
-      label: "Product Name",
-      minWidth: 60,
-      minHeight: 40,
-      align: "center",
-    },
-    {
-      key: "quantity",
-      label: "Quantity",
-      minWidth: 60,
-      minHeight: 40,
-      align: "center",
-    },
-    {
-      key: "date",
-      label: "Date",
-      minWidth: 60,
-      minHeight: 40,
-      align: "center",
-    },
-    {
-      key: "companyPrice",
-      label: "Price",
-      minWidth: 60,
-      minHeight: 40,
-      align: "center",
-    },
-  ];
-
-  const quotationColumns = [
-    {
-      key: "quotationNo",
-      label: "Quotation ID",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "quotationDate",
-      label: "Date",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "productName",
-      label: "Product Name",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "quantity",
-      label: "Quantity",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "companyAddress",
-      label: "Location",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-  ];
-
-  const tenderColumns = [
-    {
-      key: "tenderID",
-      label: "Tender ID",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "issueDate",
-      label: "Date",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "stockName",
-      label: "Product Name",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "quantity",
-      label: "Quantity",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-    {
-      key: "location",
-      label: "Location",
-      minWidth: 60,
-      minHeight: 70,
-      align: "center",
-    },
-  ];
-
-  const handleSelectorChange = (e) => {
-    setTimeframe(e.target.value);
-    console.log("timeframe", timeframe);
-  };
-
-  const handleGraphToggle = (value) => {
-    setGraphToggle(value);
-  };
-
-  const handleActivities = (value) => {
-    setActivities(value);
-  };
-
   const handleCompanySelect = (e) => {
     const selectedOption = e.target.options[e.target.selectedIndex];
-    const newCompanyId = selectedOption.id;
+    const newCompanyId = selectedOption.id || selectedOption.dataset.id;
     const newCompanyName = e.target.value;
-    console.log("newCompanyId", newCompanyId);
-    console.log("newCompanyName", newCompanyName);
     sessionStorage.setItem("theme", newCompanyName);
+    sessionStorage.setItem("companyId", newCompanyId);
+    sessionStorage.setItem("companyName", newCompanyName);
     sessionStorage.setItem("selectedCompanyId", newCompanyId);
     sessionStorage.setItem("selectedCompanyName", newCompanyName);
+    setSelectedCompanyName(newCompanyName);
     switchTheme(newCompanyName);
-    console.log("theme :", theme);
+    // Refresh dashboard data for the newly selected company
+    fetchTotalOrder(EMPTY_FILTERS);
+    fetchRecentOrders(EMPTY_FILTERS);
+    fetchReplenishmentActions(EMPTY_FILTERS);
+    fetchLowInventoryProduct(EMPTY_FILTERS);
+    fetchLatestQuotation(quotationPage, quotationLimit);
+    fetchLatestTender(tenderPage, tenderLimit);
+    fetchAllProducts(productPage, productLimit);
+    fetchTotalInventoryValue();
   };
 
-  const onFilterChange = (filterName, selectedDates) => {
-    if (filterName === "totalOrder") {
-      let updatedFilters;
-
-      if (!selectedDates.fromDate && !selectedDates.toDate) {
-        // Reset filters when no dates are selected
-        updatedFilters = { fromDate: "", toDate: "" };
-      } else {
-        // Use selected dates
-        updatedFilters = {
-          ...totalOrderFilters,
-          ...selectedDates,
-        };
-      }
-      fetchTotalOrder(updatedFilters);
-      setTotalOrderFilters(updatedFilters);
-    }
-    if (filterName === "recentOrder") {
-      const updatedFilters = {
-        ...recentOrderFilters,
-        ...selectedDates,
-      };
-
-      // Fetch immediately with updated filters
-      fetchRecentOrders(updatedFilters);
-
-      // Update the state for UI consistency
-      setRecentOrderFilters(updatedFilters);
-    }
-    if (filterName === "lowInventoryProduct") {
-      setLowInventoryProductFilters((prev) => ({
-        ...prev,
-        ...selectedDates,
-      }));
-      fetchLowInventoryProduct(lowInventoryProductFilters);
-    }
-    if (filterName === "replenishmentActions") {
-      setReplenishmentActionsFilters((prev) => ({
-        ...prev,
-        ...selectedDates,
-      }));
-      fetchReplenishmentActions(replenishmentActionsFilters);
-    }
+  const handleFilterChange = (filterName, selectedDates) => {
+    const update = (setter, fetcher) => {
+      const next = { ...EMPTY_FILTERS, ...selectedDates };
+      setter(next);
+      fetcher(next);
+    };
+    if (filterName === "totalOrder") update(setTotalOrderFilters, fetchTotalOrder);
+    if (filterName === "recentOrder") update(setRecentOrderFilters, fetchRecentOrders);
+    if (filterName === "lowInventoryProduct")
+      update(setLowInventoryFilters, fetchLowInventoryProduct);
+    if (filterName === "replenishmentActions")
+      update(setReplenishmentFilters, fetchReplenishmentActions);
   };
+  const handleActivities = (value) => setActivities(value);
 
   const onPageChange = async (data) => {
-    console.log("data", data);
     if (activities === "latestQuotations") {
       setQuotationPage(data);
       await fetchLatestQuotation(data, quotationLimit);
-    }
-
-    if (activities === "latestTenders") {
-      setQuotationPage(data);
+    } else {
+      setTenderPage(data);
       await fetchLatestTender(data, tenderLimit);
     }
   };
 
   const onItemsPerPageChange = async (data) => {
     if (activities === "latestQuotations") {
+      setQuotationPage(1);
       setQuotationLimit(data);
-      await fetchLatestQuotation(quotationPage, data);
-    }
-
-    if (activities === "latestTenders") {
-      setQuotationLimit(data);
-      await fetchLatestTender(tenderPage, data);
+      await fetchLatestQuotation(1, data);
+    } else {
+      setTenderPage(1);
+      setTenderLimit(data);
+      await fetchLatestTender(1, data);
     }
   };
 
-  const handleGraphButton = () => {
-    navigate("/reports/sellsreports");
+  const onProductPageChange = (data) => {
+    setProductPage(data);
+    fetchAllProducts(data, productLimit);
+  };
+
+  const onProductItemsPerPageChange = (data) => {
+    setProductPage(1);
+    setProductLimit(data);
+    fetchAllProducts(1, data);
+  };
+
+  const statCards = [
+    {
+      key: "inventory",
+      label: "Total Inventory Value",
+      value: totalInventoryValue?.totalValue,
+      icon: (
+        <img src={totalInventoryIcon} alt="" className="h-8 w-8 object-cover" />
+      ),
+    },
+    {
+      key: "orders",
+      label: "Total Orders",
+      value: totalOrder?.totalOrder,
+      icon: <img src={totalOrders} alt="" className="h-8 w-8 object-cover" />,
+      filter: "totalOrder",
+    },
+    {
+      key: "pending",
+      label: "Pending Orders",
+      value: null,
+      icon: <img src={pendingOrders} alt="" className="h-8 w-8 object-cover" />,
+    },
+    {
+      key: "recent",
+      label: "Recent Orders",
+      value: recentOrders?.data,
+      icon: <img src={recentOrdersLogo} alt="" className="h-8 w-8 object-cover" />,
+      filter: "recentOrder",
+    },
+    {
+      key: "low",
+      label: "Low Stock Alerts",
+      value: lowInventoryProduct?.data,
+      icon: <GoAlert className="h-8 w-8 text-red-600" aria-hidden="true" />,
+      filter: "lowInventoryProduct",
+    },
+    {
+      key: "replenish",
+      label: "Replenishment Actions",
+      value: replenishmentActions?.replenishablestock,
+      icon: <img src={replenishmentActionsLogo} alt="" className="h-8 w-8 object-cover" />,
+      filter: "replenishmentActions",
+    },
+  ];
+
+  const activeColumns =
+    activities === "latestTenders" ? tenderColumns : quotationColumns;
+  const activityRows =
+    (activities === "latestTenders" ? latestTender?.data?.tenders : latestQuotation?.data) ||
+    [];
+
+  const toggleClass = (active) =>
+    `px-4 h-8 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+      active ? "text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+    }`;
+
+  const cardStyle = {
+    backgroundColor: theme?.cardBg || "#FFFFFF",
+    borderColor: theme?.cardBorder || "#E5EAF0",
   };
 
   return (
-    <div className="space-y-3 pb-2">
-      <div className="flex justify-between items-center">
-        <div className="flex flex-col justify-end">
-          <h2 className="font-bold text-[22px]">Inventory Dashboard</h2>
-          <p className="font-medium">Hi, Welcome !</p>
-        </div>
+    <div className="space-y-4 pb-4">
+      {/* Page header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xs ">Company</h1>
+          <h1 className="text-xl sm:text-2xl font-bold" style={{ color: theme?.pageTitle || "#17365D" }}>
+            Inventory Dashboard
+          </h1>
+          <p className="text-sm font-medium" style={{ color: theme?.pageDescription || "#64748B" }}>
+            Hi, Welcome!
+          </p>
+        </div>
+        <div className="w-full sm:w-auto">
+          <label htmlFor="companyList" className="block text-xs font-medium text-slate-600 mb-1">
+            Company
+          </label>
           <select
-            name="companyList"
             id="companyList"
-            className="py-2 px-4 rounded-xl w-[200px] h-[45px]"
-            onChange={(e) => handleCompanySelect(e)}
-            defaultValue={sessionStorage.getItem("selectedCompanyName") || ""}
+            name="companyList"
+            className="w-full sm:w-56 h-11 px-3 rounded-xl border text-sm focus:outline-none focus:ring-2"
+            style={{
+              backgroundColor: theme?.inputBg || "#FFFFFF",
+              borderColor: theme?.inputBorder || "#CBD5E1",
+              color: theme?.inputText || "#334155",
+            }}
+            onChange={handleCompanySelect}
+            value={selectedCompanyName}
           >
             <option value="" disabled>
               Select Company
             </option>
             {allCompany?.map((c) => (
-              <option key={c?._id} id={c?._id} value={c?.name}>
+              <option key={c?._id} id={c?._id} data-id={c?._id} value={c?.name}>
                 {c?.name}
               </option>
             ))}
           </select>
         </div>
       </div>
-      {/* top cards */}
 
-      <div className="flex justify-between items-center">
-        <div className=" flex flex-col items-center gap-1 bg-[#F6F6F6] border-2 border-[#ECEEF6] p-3 rounded-md w-[160px]">
-          <img
-            src={totalInventoryIcon}
-            alt="img"
-            className="h-[36px] w-[36px] object-cover"
-          />
-          <h3 className="text-xs font-bold">Total Inventory Value</h3>
-          <h2 className="text-xl font-bold">
-            {totalInventoryValue?.totalValue}
-          </h2>
-        </div>
-        <div className="relative flex flex-col items-center gap-1 bg-[#F6F6F6] border-2 border-[#ECEEF6] p-3 rounded-md w-[160px]">
-          <img
-            src={totalOrders}
-            alt="img"
-            className="h-[36px] w-[36px] object-cover"
-          />
-          <h3 className="text-xs font-bold">Total Orders</h3>
-          <h2 className="text-xl font-bold">{totalOrder?.totalOrder}</h2>
-          <FilterByDateRange
-            filterName="totalOrder"
-            onFilterChange={onFilterChange}
-          />
-        </div>
-        <div className="relative flex flex-col items-center gap-1 bg-[#F6F6F6] border-2 border-[#ECEEF6] p-3 rounded-md w-[160px]">
-          <img
-            src={pendingOrders}
-            alt="img"
-            className="h-[36px] w-[36px] object-cover"
-          />
-          <h3 className="text-xs font-bold">Pending Orders</h3>
-          <h2 className="text-xl font-bold">1,234,567</h2>
-          <FilterByDateRange
-            filterName="pendingOrder"
-            onFilterChange={onFilterChange}
-          />
-        </div>
-        <div className="relative flex flex-col items-center gap-1 bg-[#F6F6F6] border-2 border-[#ECEEF6] p-3 rounded-md w-[160px]">
-          <img
-            src={recentOrdersLogo}
-            alt="img"
-            className="h-[36px] w-[36px] object-cover"
-          />
-          <h3 className="text-xs font-bold">Recent Orders</h3>
-          <h2 className="text-xl font-bold">{recentOrders?.data}</h2>
-          <FilterByDateRange
-            filterName="recentOrder"
-            onFilterChange={onFilterChange}
-          />
-        </div>
-        <div className="relative flex flex-col items-center gap-1 bg-[#F6F6F6] border-2 border-[#ECEEF6] p-3 rounded-md w-[160px]">
-          {/* <img
-            src={lowStockAlert}
-            alt="img"
-            className="h-[36px] w-[36px] object-cover"
-          /> */}
-          <GoAlert className="text-[36px] animate-pulse text-red-600" />
-          <h3 className="text-xs font-bold">Low Stock Alerts</h3>
-          <h2 className="text-xl font-bold">{lowInventoryProduct?.data}</h2>
-          <FilterByDateRange
-            filterName="lowInventoryProduct"
-            onFilterChange={onFilterChange}
-          />
-        </div>
-        <div className="relative flex flex-col items-center gap-1 bg-[#F6F6F6] border-2 border-[#ECEEF6] p-3 rounded-md w-[160px]">
-          <img
-            src={replenishmentActionsLogo}
-            alt="img"
-            className="h-[36px] w-[36px] object-cover"
-          />
-          <h3 className="text-xs font-bold">Replenishment Actions</h3>
-          <h2 className="text-xl font-bold">
-            {replenishmentActions?.replenishablestock}
-          </h2>
-          <FilterByDateRange
-            filterName="replenishmentActions"
-            onFilterChange={onFilterChange}
-          />
-        </div>
+      {/* Stat cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3">
+        {statCards.map((card) => (
+          <div
+            key={card.key}
+            className="relative flex flex-col items-center gap-1 rounded-xl border p-4 shadow-sm"
+            style={cardStyle}
+          >
+            {card.icon}
+            <h3 className="text-xs font-semibold text-center text-slate-600">{card.label}</h3>
+            <h2
+              className="text-xl font-bold break-all text-center"
+              style={{ color: theme?.headingColor || "#17365D" }}
+            >
+              {formatValue(card.value)}
+            </h2>
+            {card.filter && (
+              <FilterByDateRange filterName={card.filter} onFilterChange={handleFilterChange} />
+            )}
+          </div>
+        ))}
       </div>
 
-      {/* Data Visualizations and Quick Actions */}
-
-      <div className="grid grid-cols-5 gap-2">
-        <div className="w-full flex flex-col col-span-3">
-          <p className="text-[#878684]">Data Visualizations</p>
-          <div className="relative border border-[#A2A1A833] h-[329px] rounded-xl pt-2 pr-2">
-            <Horizontal3DBarGraph />
-            <div className="w-full absolute top-3 left-6 px-6 flex items-center gap-3">
+      {/* Visualizations + quick actions */}
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-3">
+        <div className="xl:col-span-3 flex flex-col">
+          <p className="text-sm font-medium text-slate-500 mb-1">Data Visualizations</p>
+          <div
+            className="relative rounded-xl border p-3 pt-14 flex-1 min-h-[300px]"
+            style={{ ...cardStyle, borderColor: theme?.cardBorder || "#E5EAF0" }}
+          >
+            <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center gap-2">
               <button
-                className={`${
-                  graphToggle === "inventoryLevels"
-                    ? "bg-[#1A2B88] text-white"
-                    : "bg-[#E5E4E0]"
-                } border border-[#000000] max-w-[154px] w-full rounded-md h-[22px] text-center text-xs hover:shadow-md`}
-                onClick={() => handleGraphToggle("inventoryLevels")}
+                type="button"
+                className={toggleClass(graphToggle === "inventoryLevels")}
+                style={graphToggle === "inventoryLevels" ? { backgroundColor: primaryColor } : undefined}
+                onClick={() => setGraphToggle("inventoryLevels")}
               >
                 Inventory Levels
               </button>
               <button
-                className={`${
-                  graphToggle === "orderTrends"
-                    ? "bg-[#1A2B88] text-white"
-                    : "bg-[#E5E4E0]"
-                } border border-[#000000] max-w-[154px] w-full rounded-md h-[22px] text-center text-xs hover:shadow-md`}
-                onClick={() => handleGraphToggle("orderTrends")}
+                type="button"
+                className={toggleClass(graphToggle === "orderTrends")}
+                style={graphToggle === "orderTrends" ? { backgroundColor: primaryColor } : undefined}
+                onClick={() => setGraphToggle("orderTrends")}
               >
                 Order Trends
-              </button>{" "}
-              <span className="flex-1"></span>
+              </button>
+              <span className="flex-1" />
+              <label htmlFor="timeframe" className="sr-only">
+                Timeframe
+              </label>
               <select
-                name="filter"
-                id=""
-                className="rounded-lg h-[26px] px-2 w-[100px] border border-[#A2A1A833] "
+                id="timeframe"
+                className="rounded-lg h-8 px-2 text-xs border bg-white"
                 value={timeframe}
-                onChange={handleSelectorChange}
+                onChange={(e) => setTimeframe(e.target.value)}
               >
                 <option value="Monthly">Monthly</option>
                 <option value="Yearly">Yearly</option>
               </select>
             </div>
+            <div className="h-[260px] w-full">
+              <Horizontal3DBarGraph />
+            </div>
           </div>
         </div>
-        <div className="w-full flex flex-col col-span-2">
-          <p className="text-[#878684]">Quick Actions</p>
-          <div className="w-full flex flex-col gap-2 bg-[#F7F7F7] border border-[#ECEEF6] h-[329px] rounded-xl py-2">
-            <div className="w-full px-6 flex justify-start items-center gap-3">
+
+        <div className="xl:col-span-2 flex flex-col">
+          <p className="text-sm font-medium text-slate-500 mb-1">Quick Actions</p>
+          <div className="rounded-xl border p-3 shadow-sm flex flex-col gap-3 flex-1" style={cardStyle}>
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                className="bg-[#E5E4E0] max-w-[120px] w-full rounded-md py-1 text-center text-xs shadow-md"
+                type="button"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium"
                 onClick={() => setIsAddProductDialogOpen(true)}
               >
-                Add New Product{" "}
+                Add New Product
               </button>
-              {isAddProductDialogOpen && (
-                <AddNewProductDialog
-                  onClose={() => setIsAddProductDialogOpen(false)}
-                />
-              )}
               <button
-                className="bg-[#E5E4E0] max-w-[130px] w-full rounded-md py-1 text-center text-xs shadow-md"
-                onClick={() => setIsAddNewPurchaseDialogOpen(true)}
+                type="button"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium"
+                onClick={() => setIsAddPurchaseDialogOpen(true)}
               >
-                Create New Order{" "}
+                Create New Order
               </button>
-              {isAddNewPurchaseDialogOpen && (
-                <AddNewPurchaseDialog
-                  onClose={() => setIsAddNewPurchaseDialogOpen(false)} // Corrected this line
-                />
-              )}
-              <span className="flex-1"></span>
+              <span className="flex-1" />
               <button
-                className="bg-[#E5E4E0] max-w-[130px] w-full rounded-md py-1 text-center text-xs shadow-md"
-                onClick={handleGraphButton}
+                type="button"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-white"
+                style={{ backgroundColor: accentColor }}
+                onClick={() => navigate("/reports/sellsreports")}
               >
-                Generate Report{" "}
+                Generate Report
               </button>
             </div>
-            <div className="w-full h-[220px]">
-              <Table columns={productColumns} data={allProducts?.products} />
+            {isAddProductDialogOpen && (
+              <AddNewProductDialog onClose={() => setIsAddProductDialogOpen(false)} />
+            )}
+            {isAddPurchaseDialogOpen && (
+              <AddNewPurchaseDialog onClose={() => setIsAddPurchaseDialogOpen(false)} />
+            )}
+            <div className="max-h-[240px] overflow-auto">
+              <Table columns={productColumns} data={allProducts?.products || []} />
             </div>
             <Pagination
-              currentPage={allProducts?.pagination?.currentPage}
-              totalPages={allProducts?.pagination?.totalPages}
+              currentPage={allProducts?.pagination?.currentPage || 1}
+              totalPages={allProducts?.pagination?.totalPages || 1}
+              totalItems={allProducts?.pagination?.totalItems || (allProducts?.products?.length || 0)}
+              itemsPerPage={productLimit}
               onPageChange={onProductPageChange}
               onItemsPerPageChange={onProductItemsPerPageChange}
             />
           </div>
         </div>
       </div>
-      <p className="text-[#878684]"> Activities </p>
-      <div className=" grid grid-cols-4 gap-2 h-[290px]">
-        <div className="relative w-full flex flex-col col-span-3 bg-[#F7F7F7] rounded-xl">
-          <div className="w-full px-6 flex items-center gap-3 h-[40px]">
+
+      {/* Activities */}
+      <p className="text-sm font-medium text-slate-500">Activities</p>
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-3">
+        <div
+          className="xl:col-span-3 rounded-xl border shadow-sm flex flex-col min-w-0"
+          style={cardStyle}
+        >
+          <div className="px-4 py-3 flex flex-wrap items-center gap-2 border-b">
             <button
-              className={`${
-                activities === "latestTenders"
-                  ? "bg-[#1A2B88] text-white"
-                  : "bg-[#E5E4E0]"
-              } max-w-[154px] w-full rounded-md h-[22px] text-center text-xs hover:shadow-md`}
+              type="button"
+              className={toggleClass(activities === "latestTenders")}
+              style={activities === "latestTenders" ? { backgroundColor: primaryColor } : undefined}
               onClick={() => handleActivities("latestTenders")}
             >
               Latest Tenders
             </button>
             <button
-              className={`${
-                activities === "latestQuotations"
-                  ? "bg-[#1A2B88] text-white"
-                  : "bg-[#E5E4E0]"
-              } max-w-[154px] w-full rounded-md h-[22px] text-center text-xs hover:shadow-md`}
+              type="button"
+              className={toggleClass(activities === "latestQuotations")}
+              style={activities === "latestQuotations" ? { backgroundColor: primaryColor } : undefined}
               onClick={() => handleActivities("latestQuotations")}
             >
               Latest Quotations
-            </button>{" "}
-            <span className="flex-1"></span>
+            </button>
           </div>
-          <div className="h-[245px] pt-1 px-3">
-            {/* tabel */}
-            <div className="w-full h-full overflow-auto">
-              <table className="border-collapse w-full overflow-y-scroll">
-                <thead
-                  style={{
-                    height: "30px", // Height for the entire <thead>
-                  }}
-                >
-                  <tr
-                    style={{
-                      borderBottom: "2px solid #E0E0E0",
-                    }}
-                  >
-                    {(activities === "latestTenders"
-                      ? tenderColumns
-                      : quotationColumns
-                    )?.map((column, i) => (
-                      <th
-                        key={i}
-                        align={column?.align || "left"}
-                        style={{
-                          minWidth: column?.minWidth || "120px",
-                          minHeight: column?.minHeight || "60px",
-                          fontWeight: 500,
-                          color: "#949494",
-                          fontSize: "12px",
-                          position: "sticky",
-                          top: "0",
-                          zIndex: 10,
-                          backgroundColor: "#F7F7F7",
-                        }}
-                      >
-                        {column?.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {(activities === "latestTenders"
-                    ? latestTender?.data?.tenders
-                    : latestQuotation?.data
-                  )?.map((row, index) => {
-                    return (
-                      <tr
-                        tabIndex={-1}
-                        key={index}
-                        style={{
-                          borderBottom: "1px solid #E0E0E0",
-                          minHeight: "50px",
-                        }}
-                      >
-                        {(activities === "latestTenders"
-                          ? tenderColumns
-                          : quotationColumns
-                        )?.map((column, j) => {
-                          let content;
 
-                          if (
-                            (column.key === "productName" ||
-                              column.key === "quantity") &&
-                            Array.isArray(row?.products)
-                          ) {
-                            content = row?.products ? (
-                              <ul className="relative py-1">
-                                {row?.products
-                                  .slice(0, 3)
-                                  ?.map((product, k) => (
-                                    <li key={k}>{product[column?.key]}</li>
-                                  ))}
-                                <p className="absolute right-0 font-medium text-blue-600">
-                                  {Array.isArray(row?.products) &&
-                                    row?.products?.length - 2 > 0 && (
-                                      <span>
-                                        + {row?.products?.length - 2} more
-                                      </span>
-                                    )}
-                                </p>
-                              </ul>
-                            ) : (
-                              "not found"
-                            );
-                          } else if (
-                            (column.key === "stockName" ||
-                              column.key === "quantity") &&
-                            Array.isArray(row?.stockItems)
-                          ) {
-                            content = row?.stockItems ? (
-                              <ul className="relative py-1">
-                                {row?.stockItems
-                                  .slice(0, 2)
-                                  ?.map((product, k) => (
-                                    <li key={k}>{product[column?.key]}</li>
-                                  ))}
-                                <p className="absolute -right-2 font-medium text-blue-600">
-                                  {Array.isArray(row?.stockItems) &&
-                                    row?.stockItems?.length - 2 > 0 && (
-                                      <span>
-                                        + {row?.stockItems?.length - 2} more
-                                      </span>
-                                    )}
-                                </p>
-                              </ul>
-                            ) : (
-                              "not found"
-                            );
-                          } else {
-                            content = row[column?.key];
-                          }
-                          return (
-                            <td
-                              key={j}
-                              align={column?.align || "left"}
-                              className="text-xs"
-                              style={{
-                                paddingTop: "5px",
-                                paddingBottom: "5px",
-                                height: "70px",
-                              }}
-                            >
-                              {content}
-                            </td>
+          <div className="overflow-x-auto max-h-[320px] overflow-y-auto p-2">
+            <table className="border-collapse w-full min-w-[640px]">
+              <thead>
+                <tr className="border-b-2 border-slate-200">
+                  {activeColumns.map((column) => (
+                    <th
+                      key={column.key}
+                      scope="col"
+                      align={column.align || "left"}
+                      className="px-2 py-2 text-xs font-medium text-slate-500 whitespace-nowrap"
+                    >
+                      {column.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {activityRows.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={activeColumns.length}
+                      className="py-10 text-center text-sm text-slate-500"
+                    >
+                      No records found.
+                    </td>
+                  </tr>
+                ) : (
+                  activityRows.map((row, index) => (
+                    <tr key={index} className="border-b border-slate-100">
+                      {activeColumns.map((column) => {
+                        let content = row[column.key];
+                        if (
+                          (column.key === "productName" || column.key === "quantity") &&
+                          Array.isArray(row?.products)
+                        ) {
+                          content = (
+                            <ul className="relative py-1">
+                              {row.products.slice(0, 3).map((product, k) => (
+                                <li key={k}>{product[column.key]}</li>
+                              ))}
+                              {row.products.length > 3 && (
+                                <li className="font-medium text-blue-600">
+                                  + {row.products.length - 3} more
+                                </li>
+                              )}
+                            </ul>
                           );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        } else if (
+                          (column.key === "stockName" || column.key === "quantity") &&
+                          Array.isArray(row?.stockItems)
+                        ) {
+                          content = (
+                            <ul className="relative py-1">
+                              {row.stockItems.slice(0, 2).map((item, k) => (
+                                <li key={k}>{item[column.key]}</li>
+                              ))}
+                              {row.stockItems.length > 2 && (
+                                <li className="font-medium text-blue-600">
+                                  + {row.stockItems.length - 2} more
+                                </li>
+                              )}
+                            </ul>
+                          );
+                        }
+                        return (
+                          <td
+                            key={column.key}
+                            align={column.align || "left"}
+                            className="text-xs px-2 py-2 align-top"
+                          >
+                            {content || "—"}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
+
           <Pagination
             currentPage={
               activities === "latestTenders"
-                ? latestTender?.data?.pagination?.currentPage
-                : latestQuotation?.currentPage
+                ? latestTender?.data?.pagination?.currentPage || 1
+                : latestQuotation?.currentPage || 1
             }
             totalPages={
               activities === "latestTenders"
-                ? latestTender?.data?.pagination?.totalPages
-                : latestQuotation?.totalPages
+                ? latestTender?.data?.pagination?.totalPages || 1
+                : latestQuotation?.totalPages || 1
             }
+            totalItems={
+              activities === "latestTenders"
+                ? latestTender?.data?.pagination?.totalItems || activityRows.length
+                : latestQuotation?.totalItems || activityRows.length
+            }
+            itemsPerPage={activities === "latestTenders" ? tenderLimit : quotationLimit}
             onPageChange={onPageChange}
-            onFilterChange={onItemsPerPageChange}
+            onItemsPerPageChange={onItemsPerPageChange}
           />
         </div>
 
-        <div className="bg-[#F7F7F7] rounded-xl flex flex-col h-[350px]">
-          <h2 className="font-semibold text-[18px] px-4 py-4">
+        <div className="rounded-xl border shadow-sm flex flex-col min-h-[340px]" style={cardStyle}>
+          <h2
+            className="font-semibold text-base sm:text-lg px-4 pt-4 pb-2"
+            style={{ color: theme?.headingColor || "#17365D" }}
+          >
             Warehouse Utilization
           </h2>
-          <PieChart />
-          {/* <WarehousePieChart /> */}
-          {/* <PolarChart /> */}
+          <div className="flex-1 min-h-[280px] w-full">
+            <PieChart />
+          </div>
         </div>
       </div>
     </div>

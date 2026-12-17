@@ -10,6 +10,7 @@ import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import * as Yup from "yup";
 import { useFormik } from "formik";
+import { toast } from "react-toastify";
 
 const ViewDetailsPurchase = () => {
   const [isEditing, setIsEditing] = useState(false);
@@ -19,7 +20,6 @@ const ViewDetailsPurchase = () => {
     fetchPurchaseOrderById,
     loading,
     fetchPurchaseOrderTerms,
-    purchaseOrderTerms,
     UpdatePurchaseOrderDetailsById,
   } = usePurchase();
   const setPurchaseOrderData = useSetRecoilState(purchaseOrderByIdAtom);
@@ -47,6 +47,7 @@ const ViewDetailsPurchase = () => {
 
   useEffect(() => {
     fetchPurchaseOrderTerms();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   const formik = useFormik({
@@ -213,17 +214,11 @@ const ViewDetailsPurchase = () => {
         }
       }}
     >
-      <div
-        className="bg-white shadow-md p-4 pt-5 pb-1 rounded-lg"
-        style={{
-          width: "1820px",
-          height: "1130px",
-          overflow: "auto",
-        }}
-      >
+      <div className="bg-white shadow-md p-4 pt-5 pb-1 rounded-lg w-full overflow-x-auto">
         <div
           id="pdf-content"
           className="border-t border-l border-r border-black"
+          style={{ minWidth: "1200px" }}
         >
           {/* Row 1: Header */}
           <div

@@ -25,23 +25,23 @@ const useVendor = () => {
   const fetchVendorDetails = async (id) => {
     setLoading(true);
     try {
-      fetchData({
+      const res = await fetchData({
         method: "GET",
         url: `${conf.apiBaseUrl}vendor/getVendorById/${id}`,
-      }).then((res) => {
-        if (res) {
-          console.log("vendor by query response : ", res);
-          setVendor(res);
-        }
       });
+      if (res) {
+        setVendor(res);
+      }
+      return res || null;
     } catch (error) {
-      console.log("Error:", error);
+      console.error("Error fetching vendor:", error);
+      return null;
+    } finally {
       setLoading(false);
     }
   };
 
   const createVendor = async (values) => {
-    console.log("createVendor Hook:", values);
     try {
       const res = await fetchData({
         method: "POST",
@@ -53,7 +53,8 @@ const useVendor = () => {
         toast.success(res?.message || "Vendor created successfully!");
       }
     } catch (error) {
-      console.log("Error in createVendor:", error);
+      console.error("Error creating vendor:", error);
+      toast.error(error?.message || "Failed to create vendor.");
     }
   };
 
@@ -64,7 +65,6 @@ const useVendor = () => {
         method: "GET",
         url: `${conf.apiBaseUrl}vendor/getSrNoForVendor`,
       });
-      console.log("Vendor SR No:", res);
       if (res) {
         setvendorsrNo(res);
       }

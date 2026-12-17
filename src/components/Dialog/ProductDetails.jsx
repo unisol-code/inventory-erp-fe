@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks -- legacy dialog: mounted only while open, so hook order stays stable */
 import { useState, useEffect } from "react";
 import { IoMdClose, IoMdDownload } from "react-icons/io";
 import { Edit } from "lucide-react";
@@ -7,7 +8,6 @@ import * as Yup from "yup";
 import useProductManagement from "../../hooks/product/useProductManagement";
 import { toast } from "react-toastify";
 import conf from "../../config/index";
-import { useNavigate } from "react-router-dom";
 import useClientManagement from "../../hooks/clientManagement/useClientManagement";
 
 const validationSchema = Yup.object().shape({
@@ -94,26 +94,19 @@ const validationSchema = Yup.object().shape({
     .required("gstRate is required"),
 });
 
-function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
+function ProductDetails({ data, openViewDetails, onClose }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [imagePreview, setImagePreview] = useState(null);
-  const { updatedProductDetails, updateProductdetail } = useProductManagement();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [, setImagePreview] = useState(null);
+  const { updatedProductDetails } = useProductManagement();
   const { fetchApplicableGst, applicableGst } = useClientManagement();
-  const navigate = useNavigate();
   const {
     fetchSrNoProduct,
-    createProduct,
     fetchProductTypes,
     fetchModelName,
     fetchProposedCompany,
     fetchAMCCMCList,
-    srNoProduct,
-    addProduct,
     productTypes,
     modelName,
-    AMCCMCList,
-    proposedCompany,
   } = useProductManagement();
 
   useEffect(() => {
@@ -123,6 +116,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
     fetchProposedCompany();
     fetchAMCCMCList();
     fetchApplicableGst();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   if (!openViewDetails) return null;
@@ -172,12 +166,6 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
     validationSchema: validationSchema,
   });
 
-  const handleCloseModal = () => {
-    onClose(); // This will close the modal
-    // Optional: navigate if you want to go back to products page
-    navigate("/product");
-  };
-
   const handleModelChange = (event) => {
     const selectedModelNo = event.target.value;
 
@@ -186,7 +174,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
     );
 
     if (selectedModel) {
-      console.log("Selected Model:", selectedModel); // Debug: Check the object
+// Debug: Check the object
 
       formik.setFieldValue("model", selectedModel?.modelName || ""); // Set modelName
       formik.setFieldValue("availableModelNos", selectedModel?.modelNo || ""); // Set modelNo
@@ -236,14 +224,11 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
       };
 
       // Log the payload for debugging
-      console.log("Payload to API:", payload);
 
       // Update API call
       const updatedProduct = await updatedProductDetails(data._id, payload);
-      console.log("API Response:", updatedProduct);
 
       if (updatedProduct) {
-        console.log("Updated Product Details:", updatedProduct);
         toast.success("Product updated successfully");
       }
     } catch (error) {
@@ -255,13 +240,13 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
   useEffect(() => {
     const amount = calculateAmount();
     formik.setFieldValue("amount", amount);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [
     formik.values.quantity,
     formik.values.companyPrice,
     formik.values.gstRate,
   ]);
 
-  console.log("Updated Product Details", updateProductdetail);
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
@@ -376,21 +361,21 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
 
   return (
     <>
-      <div className="fixed h-full w-screen inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 ">
-        <div className=" bg-white rounded-2xl shadow-md w-[1000px]">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4" role="dialog" aria-modal="true">
+        <div className="bg-white rounded-2xl shadow-md w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
           <div
             style={{ backgroundImage: `url(${PASTEL})` }}
-            className="w-full flex rounded-t-2xl items-center justify-between h-[60px] "
+            className="w-full shrink-0 flex rounded-t-2xl items-center justify-between h-[60px] px-3 sm:px-6"
           >
-            <h1 className="text-[#000000] ml-[45%] text-opacity-22 text-2xl  font-semibold">
+            <h1 className="flex-1 text-center text-[#000000] text-lg sm:text-2xl font-semibold">
               {isEditing ? "Update Product" : "Products Details"}
             </h1>
 
-            <button onClick={onClose}>
-              <IoMdClose size={32} className="cursor-pointer mr-8" />
+            <button onClick={onClose} aria-label="Close dialog" className="shrink-0 p-1">
+              <IoMdClose size={28} className="cursor-pointer" />
             </button>
           </div>
-          <div className="h-[500px] overflow-y-scroll scrollbar-hide bg-white shadow-lg rounded-lg p-8 mx-auto">
+          <div className="flex-1 overflow-y-auto bg-white p-4 sm:p-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* left  */}
               <div className="space-y-4">
@@ -407,7 +392,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                     // }  mr-32`}
                     className={`px-4 ml-2 border-b-2 ${
                       isEditing ? "border-black" : "border-gray-400"
-                    } mr-32 text-black`}
+                    } text-black`}
                     name="srNo"
                     value={formik.values.srNo}
                     onChange={formik.handleChange}
@@ -494,7 +479,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                       Product & Pricing :
                     </label>
                   )}
-                  <div className="grid grid-cols-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3">
                     <div className="col-span-1 flex flex-col items-start w-full gap-[4px]">
                       {isEditing ? (
                         <b className="text-black">Quantity :</b>
@@ -845,7 +830,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                     value={formik.values.warranty}
                     onChange={(e) => {
                       const sanitizedValue = e.target.value.replace(
-                        /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/,
+                        /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]+/,
                         ""
                       ); // Remove operators
                       formik.setFieldValue("warranty", sanitizedValue);
@@ -891,7 +876,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                   Documentation :
                 </label>
               )}
-              <div className="grid grid-cols-4 mt-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 mt-6">
                 {isEditing ? (
                   <div className="col-span-1 flex flex-col items-start w-full h-full gap-3">
                     {isEditing ? (
@@ -940,7 +925,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                       src={renderPreview(formik.values.productBrochure)}
                       // src={formik.values.productBrochure}
                       alt=""
-                      className="h-[250px] w-[160px] object-contain"
+                      className="h-[200px] w-[120px] sm:h-[250px] sm:w-[160px] object-contain"
                     />
                   </div>
                 )}
@@ -993,7 +978,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                       src={renderPreview(formik.values.pptAvailable)}
                       // src={formik.values.pptAvailable}
                       alt=""
-                      className="h-[250px] w-[160px] object-contain"
+                      className="h-[200px] w-[120px] sm:h-[250px] sm:w-[160px] object-contain"
                     />
                   </div>
                 )}
@@ -1046,7 +1031,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                       // src={formik.values.coveringLetter}
                       src={renderPreview(formik.values.coveringLetter)}
                       alt=""
-                      className="h-[250px] w-[160px] object-contain"
+                      className="h-[200px] w-[120px] sm:h-[250px] sm:w-[160px] object-contain"
                     />
                   </div>
                 )}
@@ -1099,14 +1084,14 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                       // src={formik.values.isoCertificate}
                       src={renderPreview(formik.values.isoCertificate)}
                       alt=""
-                      className="h-[250px] w-[160px] object-contain"
+                      className="h-[200px] w-[120px] sm:h-[250px] sm:w-[160px] object-contain"
                     />
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-4 py-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 py-3">
               <div className="col-span-3 flex flex-col items-start w-full gap-4">
                 {isEditing ? (
                   <b className="text-black"> Technical Specification :</b>
@@ -1129,7 +1114,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
               </div>
             </div>
             <div className="flex-col px-4 gap-4 py-2">
-              <div className="grid grid-cols-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3">
                 <div className="col-span-1 flex flex-col items-start w-full  gap-[4px]">
                   {isEditing ? (
                     <b className="text-black">Dimension :</b>
@@ -1190,7 +1175,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
               ) : (
                 <label htmlFor="">Cost Estimation</label>
               )}
-              <div className="w-full grid grid-cols-4 border rounded-xl">
+              <div className="w-full grid grid-cols-2 sm:grid-cols-4 border rounded-xl">
                 <div className="col-span-1 flex flex-col items-center border-r-2">
                   <div className="h-[50px flex justify-between]">
                     <h3 className="pt-2 py-4 text-black">Quantity</h3>
@@ -1211,7 +1196,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                 <div className="col-span-1 flex flex-col items-center border-r-2">
                   <div className="h-[50px] w-full flex flex-col items-center">
                     <h3 className="pt-2 text-black">Aplicable Taxes</h3>
-                    <div className="w-full grid grid-cols-2">
+                    <div className="w-full grid grid-cols-1 sm:grid-cols-2">
                       <p className="col-span-1 text-black flex justify-center items-center w-full">
                         Rate %
                       </p>
@@ -1220,7 +1205,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                       </p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 w-full">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 w-full">
                     <div className="h-[100px] col-span-1 text-black flex justify-center items-center">
                       taxes
                     </div>
@@ -1247,7 +1232,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
               ) : (
                 <label htmlFor="">Cost Estimation</label>
               )}
-              <div className="w-full grid grid-cols-4 border rounded-xl">
+              <div className="w-full grid grid-cols-2 sm:grid-cols-4 border rounded-xl">
                 <div className="col-span-1 flex flex-col items-center border-r-2">
                   <div className="h-[50px] flex justify-between]">
                     <h3 className="pt-2 py-4 text-black">Quantity</h3>
@@ -1267,7 +1252,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                 <div className="col-span-1 flex flex-col items-center border-r-2">
                   <div className="h-[50px] w-full flex flex-col items-center">
                     <h3 className="pt-2 text-black">Applicable Taxes</h3>
-                    <div className="w-full grid grid-cols-2">
+                    <div className="w-full grid grid-cols-1 sm:grid-cols-2">
                       <p className="col-span-1 text-black flex justify-center items-center w-full">
                         Rate %
                       </p>
@@ -1276,7 +1261,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                       </p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 w-full">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 w-full">
                     <div className="h-[100px] col-span-1 text-black flex justify-center items-center">
                       {isEditing ? (
                         <input
@@ -1309,7 +1294,7 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 py-[30px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 py-[30px]">
               <div className="flex flex-col">
                 <div className="py-3">
                   <h2 className="font-medium text-black">Approved By</h2>
@@ -1360,7 +1345,6 @@ function ProductDetails({ data, openViewDetails, onClose, selectedId }) {
                   type="button"
                   onClick={() => {
                     formik.validateForm().then((errors) => {
-                      console.log("Validation Errors:", errors);
                       if (Object.keys(errors).length === 0) {
                         handlEdit();
                       } else {

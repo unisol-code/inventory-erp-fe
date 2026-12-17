@@ -18,7 +18,6 @@ import {
 export const useQuotation = () => {
   const [fetchData] = useFetch();
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState("");
   const [quotationsList, setQuotationsList] = useRecoilState(quotationListAtom);
   const [quotationDetails, setQuotationDetails] =
     useRecoilState(quotationByIdAtom);
@@ -106,7 +105,6 @@ export const useQuotation = () => {
       });
       if (res) {
         setQuotationDetails(res);
-        console.log("QuotationId Details:", res);
       }
     } catch (error) {
       console.error("Error while fetching Quotation by ID:", error);
@@ -131,7 +129,7 @@ export const useQuotation = () => {
         throw new Error(response?.message || "Failed to create quotation");
       }
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating:", error);
       const errorMessage =
         error.response?.data?.message || "An unexpected error occurred";
@@ -153,7 +151,7 @@ export const useQuotation = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating ", error);
       toast.error(error?.response?.data?.error);
       setLoading(false);
@@ -182,7 +180,7 @@ export const useQuotation = () => {
           fetchQuotationList();
         }
       } catch (error) {
-        // eslint-disable-next-line no-console
+         
         console.error("Error while deleting Quotation:", error);
         toast.error(error?.response?.data?.error);
         setLoading(false);

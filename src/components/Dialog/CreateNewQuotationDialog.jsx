@@ -144,18 +144,21 @@ const CreateNewQuotationDialog = ({ onClose }) => {
     fetchBankName();
     fetchQuotationTermsCondtions();
     fetchAllProductSerialNo();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   useEffect(() => {
     if (selectedCountry) {
       fetchStateLocation(selectedCountry);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [selectedCountry]);
 
   useEffect(() => {
     if (selectedCountry && selectedState) {
       fetchCityLocation(selectedCountry, selectedState);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [selectedCountry, selectedState]);
 
   const formik = useFormik({
@@ -221,7 +224,6 @@ const CreateNewQuotationDialog = ({ onClose }) => {
     },
     validationSchema,
     onSubmit: (values) => {
-      console.log("Form values:", values);
       createQuotation(values);
       onClose();
     },
@@ -272,8 +274,6 @@ const CreateNewQuotationDialog = ({ onClose }) => {
     }
   };
 
-  console.log("Formik Values:", formik.values);
-  console.log("Formik Errors:", formik.errors);
 
   const addNewLine = () => {
     formik.setFieldValue("items", [
@@ -394,6 +394,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
     } catch (error) {
       console.error("Error updating financial calculations:", error);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [formik.values.items]);
 
   const [dates, setDates] = useState({
@@ -436,29 +437,30 @@ const CreateNewQuotationDialog = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed h-full w-screen inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl shadow-lg w-[90%] max-w-6xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-2xl shadow-lg w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div
-          className="bg-gradient-to-r from-blue-100 to-blue-50 p-4 flex items-center justify-between border-b shrink-0"
+          className="bg-gradient-to-r from-blue-100 to-blue-50 p-3 sm:p-4 flex items-center justify-between border-b shrink-0"
           style={{
             backgroundImage: `url(${cardimg})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
         >
-          <h1 className="text-2xl font-semibold text-center flex-1">
+          <h1 className="text-lg sm:text-2xl font-semibold text-center flex-1">
             Create New Quotation
           </h1>
           <button
             onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
+            aria-label="Close dialog"
+            className="text-gray-600 hover:text-gray-800 shrink-0"
           >
             <IoMdClose size={32} />
           </button>
         </div>
 
-        <div className="h-[500px] overflow-y-scroll scrollbar-hide bg-white shadow-lg rounded-lg p-8 mx-auto">
+        <div className="flex-1 overflow-y-auto bg-white p-4 sm:p-8">
           <form onSubmit={formik.handleSubmit}>
             {/* Quotation Header */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 font-bold text-base">
@@ -469,19 +471,19 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                     type="text"
                     name="quotationNo"
                     disabled
-                    className="flex-1 border p-2 max-w-[200px] max-h-8"
+                    className="w-full min-w-0 flex-1 border p-2 max-w-[200px] max-h-8"
                     value={formik.values.quotationNo}
                   />
                 </div>
 
-                <div className="flex items-center gap-6">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-6">
                   <label className="w-32 whitespace-nowrap">
                     QUOTATION Name:
                   </label>
                   <input
                     type="text"
                     name="quotationName"
-                    className="flex-1 border p-2 max-w-lg max-h-8"
+                    className="w-full min-w-0 flex-1 border p-2 max-w-lg max-h-8"
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                   />
@@ -495,7 +497,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-center gap-2 justify-end">
+                <div className="flex flex-wrap items-center gap-2 justify-end">
                   <label className="w-40 text-right">QUOTATION DATE:</label>
                   <input
                     type="date"
@@ -512,7 +514,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                     </div>
                   ) : null}
                 </div>
-                <div className="flex items-center gap-2 justify-end">
+                <div className="flex flex-wrap items-center gap-2 justify-end">
                   <label className="w-40 text-right whitespace-nowrap">
                     Validity of Quotation:
                   </label>
@@ -539,86 +541,86 @@ const CreateNewQuotationDialog = ({ onClose }) => {
               <div className="space-y-4 text-base font-bold">
                 <h2 className="font-semibold text-xl">From</h2>
                 <div className="space-y-3 pl-6">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">Company Name:</label>
                     <input
                       type="text"
                       name="companyName"
                       value={formik.values.from.companyName}
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                       disabled
                     />
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">Address:</label>
                     <input
                       type="text"
                       name="companyAddress"
                       value={formik.values.from.companyAddress}
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                       disabled
                     />
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">Country:</label>
                     <input
                       name="companyCountry"
                       value={formik.values.from.companyCountry}
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                       disabled
                     />
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">State:</label>
                     <input
                       type="text"
                       name="companyState"
                       value={formik.values.from.companyState}
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                       disabled
                     />
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">City:</label>
                     <input
                       type="text"
                       name="companyCity"
                       value={formik.values.from.companyCity}
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                       disabled
                     />
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">Zip Code:</label>
                     <input
                       type="number"
                       name="companyZipcode"
                       value={formik.values.from.companyZipcode}
                       disabled
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                     />
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">Email:</label>
                     <input
                       type="email"
                       name="companyEmail"
                       value={formik.values.from.companyEmail}
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                       disabled
                     />
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label className="w-32">Mobile:</label>
                     <input
                       type="text"
                       name="companyMobile"
                       value={formik.values.from.companyMobile}
-                      className="flex-1 border p-2 max-w-[325px] h-8"
+                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                       disabled
                     />
                   </div>
@@ -631,7 +633,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                   <h2 className="font-semibold text-xl mb-3 text-left">TO</h2>{" "}
                   {/* Align heading to the left */}
                   <div className="space-y-3 pr-6 text-base font-bold text-right">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32">Customer Name:</label>
                       <select
                         className="w-full px-2 py-2 border-2 border-gray-400 rounded-lg"
@@ -655,12 +657,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32 text-right">Address:</label>
                       <input
                         type="text"
                         name="to.customerAddress"
-                        className="flex-1 border p-2 h-8 max-w-[325px]"
+                        className="w-full min-w-0 flex-1 border p-2 h-8 w-full max-w-[325px] min-w-0"
                         value={formik.values.to.customerAddress}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -673,7 +675,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32">Country:</label>
                       <select
                         className="w-full px-2 py-2 border-2 border-gray-400 rounded-lg"
@@ -697,10 +699,9 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32">State:</label>
                       <select
-                        as="select"
                         className="w-full px-2 py-2 border-2 border-gray-400 rounded-lg"
                         name="to.customerState"
                         value={formik.values.to.customerState}
@@ -723,7 +724,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32">City:</label>
                       <select
                         className="w-full px-2 py-2 border-2 border-gray-400 rounded-lg"
@@ -750,12 +751,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32">Zip Code:</label>
                       <input
                         type="number"
                         name="to.customerZipcode"
-                        className="flex-1 border p-2 max-w-[325px] h-8"
+                        className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                         value={formik.values.to?.customerZipcode}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -768,12 +769,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32 text-right">Email:</label>
                       <input
                         type="email"
                         name="to.customerEmail"
-                        className="flex-1 border p-2 h-8 max-w-[325px]"
+                        className="w-full min-w-0 flex-1 border p-2 h-8 w-full max-w-[325px] min-w-0"
                         value={formik.values.to?.customerEmail}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -786,12 +787,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <label className="w-32 text-right">Mobile:</label>
                       <input
                         type="number"
                         name="to.customerMobile"
-                        className="flex-1 border p-2 h-8 max-w-[325px]"
+                        className="w-full min-w-0 flex-1 border p-2 h-8 w-full max-w-[325px] min-w-0"
                         value={formik.values.to?.customerMobile}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -813,7 +814,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
               <h2 className="font-semibold text-xl mb-4">Bank Details</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-6 text-base font-bold">
                 {/* Bank Name */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Name of Bank:</label>
                   <select
                     className="w-full px-2 py-2 border-2 border-gray-400 rounded-lg"
@@ -840,12 +841,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                 </div>
 
                 {/* Account Number */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Account Number:</label>
                   <input
                     type="number"
                     name="bankDetails.accountName"
-                    className="flex-1 border p-2 max-w-[325px] h-8"
+                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                     value={bankDetails?.accountNumber}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -854,12 +855,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                 </div>
 
                 {/* Account Type (Aligned to the right) */}
-                <div className="flex items-center gap-2 justify-end">
+                <div className="flex flex-wrap items-center gap-2 justify-end">
                   <label className="w-32 text-right">Account Type:</label>
                   <input
                     type="text"
                     name="bankDetails.accountType"
-                    className="flex-1 border p-2 max-w-[325px] h-8"
+                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                     value={bankDetails?.accountType}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -868,12 +869,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                 </div>
 
                 {/* IFSC Code */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">IFSC Code:</label>
                   <input
                     type="text"
                     name="bankDetails.ifscCode"
-                    className="flex-1 border p-2 max-w-[325px] h-8"
+                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                     value={bankDetails?.ifscCode}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -882,12 +883,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                 </div>
 
                 {/* Branch Name */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Branch Name:</label>
                   <input
                     type="text"
                     name="bankDetails.branchName"
-                    className="flex-1 border p-2 max-w-[325px] h-8"
+                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                     value={bankDetails?.branchName}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -896,12 +897,12 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                 </div>
 
                 {/* Bank Location (Aligned to the right) */}
-                <div className="flex items-center gap-2 justify-end">
+                <div className="flex flex-wrap items-center gap-2 justify-end">
                   <label className="w-32 text-right">Address:</label>
                   <input
                     type="text"
                     name="bankDetails.address"
-                    className="flex-1 border p-2 max-w-[325px] h-8"
+                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
                     value={bankDetails?.address}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -915,7 +916,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
             <div className="mb-8">
               <h2 className="font-semibold text-xl mb-4">Quotation Details</h2>
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
+                <table className="w-full border-collapse min-w-[720px]">
                   <thead>
                     {/* Header Row */}
                     <tr>
@@ -1158,7 +1159,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
             </button>
 
             {/* Summary Section */}
-            <div className="grid grid-cols-2 gap-8 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-8">
               <div>
                 <div className="p-4 bg-gray-400">
                   <h3 className="font-semibold mb-4">Terms & Conditions</h3>

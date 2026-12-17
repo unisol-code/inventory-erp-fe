@@ -22,6 +22,7 @@ const TenderManagement = () => {
 
   useEffect(() => {
     fetchTenderList(page, limit, searchTerm);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [page, limit, searchTerm]);
 
   const handleSearch = () => {
@@ -78,9 +79,12 @@ const TenderManagement = () => {
     <div className="w-full">
       <BreadCrumb paths={breadcrumbPaths} />
 
-      <div className="bg-white shadow-lg rounded-xl p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: theme?.accentColor || "#2D3748" }}>
+      <div className="bg-white shadow-lg rounded-xl p-4 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-6">
+          <h1
+            className="text-xl sm:text-2xl font-bold"
+            style={{ color: theme?.accentColor || "#2D3748" }}
+          >
             Tenders Management
           </h1>
           <Button

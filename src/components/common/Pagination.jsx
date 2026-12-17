@@ -24,10 +24,7 @@ const Pagination = ({
   );
 
   useEffect(() => {
-    if (
-      itemsPerPage !== undefined &&
-      itemsPerPage !== itemsPerPageState
-    ) {
+    if (itemsPerPage !== undefined) {
       setItemsPerPageState(itemsPerPage);
     }
   }, [itemsPerPage]);
@@ -138,7 +135,7 @@ const Pagination = ({
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           onClick={handlePrevClick}
           disabled={currentPage === 1}
@@ -153,7 +150,11 @@ const Pagination = ({
           Previous
         </button>
 
-        <div className="flex items-center gap-2 mx-2">
+        <span className="sm:hidden text-sm font-medium px-1" style={{ color: tableMutedText }}>
+          Page {currentPage} of {totalPages}
+        </span>
+
+        <div className="hidden sm:flex items-center gap-2 mx-2">
           {renderPageNumbers().map((page, index) => (
             <button
               key={index}

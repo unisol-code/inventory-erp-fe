@@ -1,108 +1,100 @@
+import { useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import ConfirmPasswordImage from "../../../assets/images/confirmPasswordImage.png";
-import { useState, useRef } from "react";
+import AuthLayout from "../../../components/layouts/AuthLayout";
 import { useSignIn } from "../../../hooks/auth/useSignIn";
-import { useNavigate } from "react-router-dom"; // Import navigate
+
+const OTP_LENGTH = 6;
 
 const VerifyOtp = () => {
-    const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-    const inputRef = useRef([]);
-    const { verifyOtp, otpRes } = useSignIn();
-    const navigate = useNavigate(); // Initialize navigate
+  const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
+  const inputRef = useRef([]);
+  const { verifyOtp, loading } = useSignIn();
+  const email = sessionStorage.getItem("email");
 
-    const handleInputChange = (e, index) => {
-        if (/^[a-zA-Z0-9]$/.test(e.target.value) || e.target.value === "") {
-            const newOtp = [...otp];
-            newOtp[index] = e.target.value;
-            setOtp(newOtp);
-        }
-        if (e.target.value !== "" && index < 5) {
-            inputRef.current[index + 1].focus();
-        }
-    };
+  const handleInputChange = (e, index) => {
+    const value = e.target.value;
+    if (!/^[a-zA-Z0-9]?$/.test(value)) return;
 
-    const handleKeyDown = (e, index) => {
-        if (e.key === "Backspace" && !otp[index] && index > 0) {
-            inputRef.current[index - 1].focus();
-        }
-    };
+    const nextOtp = [...otp];
+    nextOtp[index] = value;
+    setOtp(nextOtp);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        // Converting the array of otp to the string
-        const otpString = otp.join("").trim();
+    if (value && index < OTP_LENGTH - 1) {
+      inputRef.current[index + 1]?.focus();
+    }
+  };
 
-        const email = sessionStorage.getItem("email");
+  const handleKeyDown = (e, index) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      inputRef.current[index - 1]?.focus();
+    }
+  };
 
-        const data = {
-            otp: otpString,
-            email: email,
-        };
-        verifyOtp(data);
+  const handlePaste = (e) => {
+    const pasted = e.clipboardData.getData("text").slice(0, OTP_LENGTH);
+    if (!/^[a-zA-Z0-9]+$/.test(pasted)) return;
+    e.preventDefault();
+    setOtp(pasted.split("").concat(Array(OTP_LENGTH - pasted.length).fill("")));
+  };
 
-        try {
-            console.log("OTP and email sent: ", { otp: otpString, email });
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const otpString = otp.join("").trim();
 
-            console.log("Otp Response: ", otpRes);
-            if (otpRes) {
-                // Check if response is successful
-                navigate("/confirm-password");
-            }
-        } catch (error) {
-            console.error("Error during OTP verification:", error);
-        }
-    };
+    if (otpString.length !== OTP_LENGTH) {
+      toast.error("Please enter the complete 6-digit code");
+      return;
+    }
+    if (!email) {
+      toast.error("Session expired. Please request a new code.");
+      return;
+    }
 
-    return (
-        <div className="w-full min-h-screen grid grid-cols-2">
-            <div className="bg-[#E5E4E0] flex flex-col items-center px-4 ">
-                <h1 className="font-bold text-3xl mt-[100px]">
-                    Enter verification code
-                </h1>
-                <p className="w-[75%] my-[40px] text-[20px] text-center">
-                    Your 6-digit code has been sent to pi****@gmail.com. Check your email
-                    to continue.
-                </p>
-                <h2 className="text-[16px] font-semibold">
-                    Please enter the code you received
-                </h2>
+    const result = await verifyOtp({ otp: otpString, email });
+    if (result.success) {
+      toast.success(result.data?.message || "Code verified");
+    } else {
+      toast.error(result.message);
+    }
+  };
 
-                <form onSubmit={handleSubmit}>
-                    <div className="flex justify-between py-2 gap-4 my-[40px]">
-                        {otp.map((digit, index) => (
-                            <input
-                                key={index}
-                                className="w-12 h-12 text-xl md:font-semibold text-center bg-white"
-                                value={digit}
-                                ref={(element) => (inputRef.current[index] = element)}
-                                name="otp"
-                                maxLength={1}
-                                onChange={(e) => handleInputChange(e, index)}
-                                onKeyDown={(e) => handleKeyDown(e, index)}
-                            />
-                        ))}
-                    </div>
-                    <div className="w-full flex justify-center">
-                        <button
-                            className="rounded-full bg-[#E1D4CB] px-8 py-3"
-                            type="submit"
-                        >
-                            Continue
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <div className="flex justify-center items-center bg-[#E9EBF7]">
-                <div className="h-[600px] flex justify-center items-center">
-                    <img
-                        src={ConfirmPasswordImage}
-                        className="object-contain h-full w-full"
-                        alt=""
-                    />
-                </div>
-            </div>
+  return (
+    <AuthLayout
+      title="Enter verification code"
+      description={`Your 6-digit code was sent to ${email || "your email"}.`}
+      image={ConfirmPasswordImage}
+      imageAlt="Verification illustration"
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <div className="flex justify-between gap-2" onPaste={handlePaste}>
+          {otp.map((digit, index) => (
+            <input
+              key={index}
+              ref={(element) => (inputRef.current[index] = element)}
+              className="w-11 h-12 sm:w-12 sm:h-12 text-xl font-semibold text-center bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#4FA8E5]"
+              value={digit}
+              name={`otp-${index}`}
+              aria-label={`Digit ${index + 1}`}
+              maxLength={1}
+              inputMode="text"
+              onChange={(e) => handleInputChange(e, index)}
+              onKeyDown={(e) => handleKeyDown(e, index)}
+            />
+          ))}
         </div>
-    );
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#4FA8E5] hover:bg-[#328FCF] disabled:bg-slate-300 text-white font-semibold py-3 transition-colors"
+        >
+          {loading ? <Loader2 size={18} className="animate-spin" /> : "Continue"}
+        </button>
+      </form>
+    </AuthLayout>
+  );
 };
 
 export default VerifyOtp;

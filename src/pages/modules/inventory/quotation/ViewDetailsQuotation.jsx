@@ -10,7 +10,6 @@ const ViewDetailsQuotation = () => {
   const { id } = useParams();
   const { fetchQuotationById, quotationDetails, loading } = useQuotation();
   const navigate = useNavigate();
-  console.log("quotationDetails", quotationDetails);
 
   useEffect(() => {
     if (id && (!quotationDetails || quotationDetails._id !== id)) {

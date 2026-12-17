@@ -17,13 +17,12 @@ export const useTender = () => {
   const [loading, setLoading] = useState(false);
   const [tenders, setTenders] = useRecoilState(getTendersAtom);
   const [stockName, setStockName] = useRecoilState(getStockNameAtom);
-  const [create, setCreate] = useRecoilState(createTendersAtom);
+  const [create] = useRecoilState(createTendersAtom);
   const [tenderById, setTenderById] = useRecoilState(getTenderByIdAtom);
   const [newSrNumber, setNewSrNumber] = useRecoilState(getNewSrNumberAtom);
   const [editTender, setEditTender] = useRecoilState(updateTenderAtom);
 
   const fetchTenderList = async (page = 1, limit = 10, searchTerm = "") => {
-    console.log("hook data: ", searchTerm);
     setLoading(true);
     try {
       const params = new URLSearchParams({
@@ -65,11 +64,9 @@ export const useTender = () => {
   };
 
   const createTender = async (data) => {
-    console.log("createTender Called with Data:", data);
 
     setLoading(true);
     try {
-      console.log("Attempting to fetch data");
 
       const res = await fetchData({
         method: "POST",
@@ -77,10 +74,8 @@ export const useTender = () => {
         data: data,
       });
 
-      console.log("API Response:", res);
 
       if (res?.success) {
-        console.log("Tender Creation Successful");
         toast.success(res?.message);
         // Optional: Close modal or reset form
         //onClose && onClose();
@@ -136,8 +131,6 @@ export const useTender = () => {
 
   const updateTender = async (id, data) => {
     setLoading(true);
-    console.log("🔍 Update Tender - Input ID:", id);
-    console.log("🔍 Update Tender - Input Data:", data);
 
     try {
       const cleanData = {
@@ -145,7 +138,6 @@ export const useTender = () => {
         tenderID: data.tenderID,
       };
 
-      console.log("🧹 Clean Data Payload:", cleanData);
 
       fetchData({
         method: "PUT",
@@ -153,7 +145,6 @@ export const useTender = () => {
         data: cleanData,
       }).then((res) => {
         setEditTender(res);
-        console.log("🌟 API Full Response:", res);
         if (res?.success) {
           toast.success(res?.message);
         }

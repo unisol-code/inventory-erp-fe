@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { IoMdClose, IoMdAdd } from "react-icons/io";
@@ -16,9 +16,11 @@ const AddNewProductDialog = ({ onClose }) => {
 
   useEffect(() => {
     fetchSrNoPurchase();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
   useEffect(() => {
     fetchPurchaseOrderTerms();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   const validationSchema = Yup.object().shape({
@@ -116,7 +118,6 @@ const AddNewProductDialog = ({ onClose }) => {
     validationSchema,
     onSubmit: async (values, { setSubmitting }) => {
       try {
-        console.log("Form Submitted:", values);
         await createPurchaseOrder(values);
         setSubmitting(false);
         onClose();
@@ -139,33 +140,31 @@ const AddNewProductDialog = ({ onClose }) => {
     return Number(taxableTotalValue || 0) + Number(sgstAmount || 0);
   };
 
-  console.log("Formik Values:", formik.values);
-  console.log("Formik Errors:", formik.errors);
 
   return (
-    <div className="fixed h-full w-screen inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl shadow-lg w-[90%] max-w-6xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-2xl shadow-lg w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden">
         <div
-          className="bg-gradient-to-r from-blue-100 to-blue-50 p-4 flex items-center justify-between border-b shrink-0"
+          className="bg-gradient-to-r from-blue-100 to-blue-50 p-3 sm:p-4 flex items-center justify-between border-b shrink-0"
           style={{
             backgroundImage: `url(${cardimg})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
         >
-          <h1 className="text-2xl font-semibold text-center flex-1">
+          <h1 className="text-lg sm:text-2xl font-semibold text-center flex-1">
             Create New Order
           </h1>
-          <button onClick={onClose}>
-            <IoMdClose size={32} className="cursor-pointer mr-8" />
+          <button onClick={onClose} aria-label="Close dialog" className="shrink-0 p-1">
+            <IoMdClose size={28} className="cursor-pointer" />
           </button>
         </div>
 
         <form
           onSubmit={formik.handleSubmit}
-          className="h-[600px] overflow-y-scroll scrollbar-hide bg-white shadow-lg rounded-lg p-8 mx-auto"
+          className="flex-1 overflow-y-auto bg-white p-4 sm:p-8"
         >
-          <div className="flex justify-between items-start gap-6 mb-8 font-bold text-base">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-6 mb-8 font-bold text-base">
             {/* PO Order No */}
             <div className="space-y-4">
               <label htmlFor="poOrderNo" className="w-32">
@@ -222,9 +221,9 @@ const AddNewProductDialog = ({ onClose }) => {
             {/* Ship To Section */}
             <div className="space-y-4 text-base font-bold">
               <h2 className="font-semibold text-xl">Ship To</h2>
-              <div className="space-y-3 pl-6">
+              <div className="space-y-3 pl-0 sm:pl-6">
                 {/* Client Name */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Client Name:</label>
                   <input
                     id="clientName"
@@ -233,7 +232,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.shipAndBillToAddress.clientName}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.shipAndBillToAddress?.clientName &&
                       formik.touched.shipAndBillToAddress?.clientName
                         ? "border-red-500"
@@ -249,7 +248,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* Address */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Address:</label>
                   <input
                     id="address"
@@ -258,7 +257,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.shipAndBillToAddress.address}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.shipAndBillToAddress?.address &&
                       formik.touched.shipAndBillToAddress?.address
                         ? "border-red-500"
@@ -274,7 +273,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* City, State, Zip */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">City, State (zip code):</label>
                   <input
                     id="cityStateZip"
@@ -283,7 +282,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.shipAndBillToAddress.cityStateZip}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.shipAndBillToAddress?.cityStateZip &&
                       formik.touched.shipAndBillToAddress?.cityStateZip
                         ? "border-red-500"
@@ -299,7 +298,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* Contact */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Contact:</label>
                   <input
                     id="contact"
@@ -318,7 +317,7 @@ const AddNewProductDialog = ({ onClose }) => {
                       ); // Update Formik state with the numeric value
                     }}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.shipAndBillToAddress?.contact &&
                       formik.touched.shipAndBillToAddress?.contact
                         ? "border-red-500"
@@ -340,7 +339,7 @@ const AddNewProductDialog = ({ onClose }) => {
               <h2 className="font-semibold text-xl">Bill To</h2>
               <div className="space-y-3 pr-6 text-right">
                 {/* Vendor Name */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32 text-right">Vendor Name:</label>
                   <input
                     id="vendorName"
@@ -349,7 +348,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.purchaseForm.vendorName}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.purchaseForm?.vendorName &&
                       formik.touched.purchaseForm?.vendorName
                         ? "border-red-500"
@@ -365,7 +364,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* Address Line 1 */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32 text-right">Address Line 1:</label>
                   <input
                     id="address1"
@@ -374,7 +373,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.purchaseForm.address1}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.purchaseForm?.address1 &&
                       formik.touched.purchaseForm?.address1
                         ? "border-red-500"
@@ -390,7 +389,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* Address Line 2 */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32 text-right">Address Line 2:</label>
                   <input
                     id="address2"
@@ -399,7 +398,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.purchaseForm.address2}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.purchaseForm?.address2 &&
                       formik.touched.purchaseForm?.address2
                         ? "border-red-500"
@@ -415,7 +414,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* City, State, Zip */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32 text-right">
                     City, State (zip code):
                   </label>
@@ -426,7 +425,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.purchaseForm.cityStateZip}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.errors.purchaseForm?.cityStateZip &&
                       formik.touched.purchaseForm?.cityStateZip
                         ? "border-red-500"
@@ -447,7 +446,8 @@ const AddNewProductDialog = ({ onClose }) => {
           {/* Order Details Section */}
           <div className="mt-8">
             <h2 className="text-xl font-semibold mb-4">Order Details</h2>
-            <table className="w-full border-collapse">
+            <div className="overflow-x-auto">
+            <table className="w-full border-collapse min-w-[720px]">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border p-2">Item No</th>
@@ -677,6 +677,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 ))}
               </tbody>
             </table>
+            </div>
 
             {/* Add New Line */}
             <div className="mt-4">
@@ -704,7 +705,7 @@ const AddNewProductDialog = ({ onClose }) => {
           </div>
 
           {/* Terms & Conditions and Summary Section */}
-          <div className="grid grid-cols-2 gap-8 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-8">
             {/* Terms & Conditions */}
             <div>
               <div className="p-4 bg-gray-400">
@@ -739,47 +740,21 @@ const AddNewProductDialog = ({ onClose }) => {
               <div className="p-4">
                 <div className="space-y-3">
                   {(() => {
-                    // Use useMemo to memoize calculations
-                    const subtotal = useMemo(
-                      () =>
-                        formik.values.orderDetails.reduce(
-                          (sum, item) =>
-                            sum +
-                            Number(item.unitPrice || 0) *
-                              Number(item.quantity || 0),
-                          0
-                        ),
-                      [formik.values.orderDetails]
+                    const orderDetails = formik.values.orderDetails || [];
+                    const subtotal = orderDetails.reduce(
+                      (sum, item) =>
+                        sum +
+                        Number(item.unitPrice || 0) * Number(item.quantity || 0),
+                      0
                     );
-
-                    const totalTax = useMemo(
-                      () =>
-                        formik.values.orderDetails.reduce((total, item) => {
-                          const taxableTotalValue = Number(
-                            item.taxableTotalValue || 0
-                          );
-                          return (
-                            total +
-                            (taxableTotalValue * Number(item.sgstRate || 0)) /
-                              100
-                          );
-                        }, 0),
-                      [formik.values.orderDetails]
-                    );
-
-                    const netAmount = useMemo(() => {
-                      const shippingHandling = Number(
-                        formik.values.shippingHandling || 0
+                    const totalTax = orderDetails.reduce((total, item) => {
+                      const taxableTotalValue = Number(item.taxableTotalValue || 0);
+                      return (
+                        total + (taxableTotalValue * Number(item.sgstRate || 0)) / 100
                       );
-                      return subtotal + totalTax + shippingHandling;
-                    }, [subtotal, totalTax, formik.values.shippingHandling]);
-
-                    // Use useEffect to set field values to prevent re-renders
-                    useEffect(() => {
-                      formik.setFieldValue("subTotal", subtotal);
-                      formik.setFieldValue("taxes", totalTax);
-                      formik.setFieldValue("netAmount", netAmount);
-                    }, [subtotal, totalTax, netAmount]);
+                    }, 0);
+                    const shippingHandling = Number(formik.values.shippingHandling || 0);
+                    const netAmount = subtotal + totalTax + shippingHandling;
 
                     return (
                       <>
@@ -827,9 +802,9 @@ const AddNewProductDialog = ({ onClose }) => {
               <h2 className="font-semibold text-xl">
                 Authorize Signatory and Date
               </h2>
-              <div className="space-y-3 pl-6">
+              <div className="space-y-3 pl-0 sm:pl-6">
                 {/* Name */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Name:</label>
                   <input
                     id="name"
@@ -838,7 +813,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.name}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.touched.name && formik.errors.name
                         ? "border-red-500"
                         : "border-gray-300"
@@ -852,7 +827,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* Designation */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Designation:</label>
                   <input
                     id="designation"
@@ -861,7 +836,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.designation}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.touched.designation && formik.errors.designation
                         ? "border-red-500"
                         : "border-gray-300"
@@ -875,7 +850,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* Email */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Email:</label>
                   <input
                     id="email"
@@ -884,7 +859,7 @@ const AddNewProductDialog = ({ onClose }) => {
                     value={formik.values.email}
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.touched.email && formik.errors.email
                         ? "border-red-500"
                         : "border-gray-300"
@@ -898,7 +873,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
 
                 {/* Contact */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <label className="w-32">Contact:</label>
                   <input
                     id="contact"
@@ -914,7 +889,7 @@ const AddNewProductDialog = ({ onClose }) => {
                       formik.setFieldValue("contact", numericValue);
                     }}
                     onBlur={formik.handleBlur}
-                    className={`flex-1 border p-2 max-w-[325px] h-8 ${
+                    className={`flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8 ${
                       formik.touched.contact && formik.errors.contact
                         ? "border-red-500"
                         : "border-gray-300"

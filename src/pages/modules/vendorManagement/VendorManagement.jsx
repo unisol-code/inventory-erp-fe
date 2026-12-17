@@ -1,188 +1,183 @@
-import React, { useEffect, useState } from "react";
-// import vector from "../../../assets/images/vector.png";
+import { useEffect, useState } from "react";
 import { FaSearch } from "react-icons/fa";
-import { FaFilter } from "react-icons/fa";
 import Dialog from "../../../components/Dialog/Dialog";
 import useVendor from "../../../hooks/vendor/useVendor";
-import { useFormik } from "formik";
 import Pagination from "../../../components/common/Pagination";
+import Table from "../../../components/common/Table";
+import Button from "../../../components/common/Button";
+import BreadCrumb from "../../../components/common/BreadCrumb";
+import { useTheme } from "../../../hooks/theme/useTheme";
 
 const VendorManagement = () => {
+  const { theme } = useTheme();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [edit, setedit] = useState(false);
-  const {
-    fetchVendorDetails,
-    vendor,
-    fetchVendorAllDetails,
-    vendorAllDetails,
-  } = useVendor();
+  const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingVendor, setEditingVendor] = useState(null);
 
-  // Formik for search functionality
-  const formik = useFormik({
-    initialValues: {
-      vendorName: "",
-    },
-    onSubmit: (values) => {
-      fetchVendorAllDetails(1, limit, values.vendorName);
-    },
-  });
+  const { loading, fetchVendorDetails, fetchVendorAllDetails, vendorAllDetails } = useVendor();
 
   useEffect(() => {
-    fetchVendorAllDetails(page, limit, formik.values.vendorName);
-  }, [page, limit, formik.values.vendorName]);
+    fetchVendorAllDetails(page, limit, search);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, limit, search]);
 
-  // Handle search input change
-  const handleSearchChange = (e) => {
-    const { value } = e.target;
-    formik.setFieldValue("vendorName", value);
-    setPage(1);
-  };
+  const vendors = vendorAllDetails?.data?.vendors || [];
+  const pagination = vendorAllDetails?.data?.pagination;
 
-  const handlePageChange = (newPage) => {
-    setPage(newPage);
-  };
-
-  const onPageChange = (data) => {
-    setPage(data);
-    fetchVendorAllDetails(data, limit, formik.values.vendorName);
-  };
-
-  const onItemsPerPageChange = (data) => {
-    setLimit(data);
-    fetchVendorAllDetails(page, data, formik.values.vendorName);
-  };
-
-  const openDialog = () => {
+  const openCreateDialog = () => {
+    setEditingVendor(null);
     setIsDialogOpen(true);
-    setedit(false);
+  };
+
+  const openEditDialog = async (id) => {
+    const res = await fetchVendorDetails(id);
+    if (res) {
+      setEditingVendor(res);
+      setIsDialogOpen(true);
+    }
   };
 
   const closeDialog = () => {
     setIsDialogOpen(false);
+    setEditingVendor(null);
+    fetchVendorAllDetails(page, limit, search);
   };
 
-  const handleit = async (id) => {
-    try {
-      setIsDialogOpen(true);
-      setedit(true);
-      if (id) {
-        await fetchVendorDetails(id);
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  const columns = [
+    {
+      field: "vendorId",
+      header: "Vendor ID",
+      sortable: true,
+      body: (row) => row?.vendorId || "-",
+    },
+    {
+      field: "vendorName",
+      header: "Vendor Name",
+      sortable: true,
+      body: (row) => row?.vendorName || "-",
+    },
+    {
+      field: "contactNumber",
+      header: "Contact Number",
+      body: (row) => row?.contactNumber || "-",
+    },
+    {
+      field: "category",
+      header: "Category",
+      sortable: true,
+      body: (row) => row?.category || "-",
+    },
+    {
+      field: "_id",
+      header: "Action",
+      body: (row) => (
+        <Button
+          label="View Details"
+          variant="primary"
+          className="!py-1.5 !px-3 !text-sm whitespace-nowrap"
+          onClick={() => openEditDialog(row?._id)}
+        />
+      ),
+    },
+  ];
 
   return (
-    <>
-      <div className="max-h-auto  bg-white p-4">
-        <div className="flex">
-          <div className="flex ">
-            <div className=" text-2xl font-bold">Vendors Management</div>
-          </div>
-          <button
-            className="bg-[#56AAC5] text-white px-6 py-2 relative left-80  rounded-lg "
-            onClick={openDialog}
-          >
-            Create
-          </button>
+    <div className="w-full space-y-4">
+      <BreadCrumb paths={[{ label: "Vendor Management" }]} />
 
-          <div className="flex ps-[380px]  gap-10">
-            <div className="relative w-80">
-              <form onSubmit={formik.handleSubmit}>
-                <input
-                  className="w-full rounded-full bg-slate-100 border-2 p-2 pl-8 pr-12"
-                  type="text"
-                  name="vendorName"
-                  value={formik.values.vendorName}
-                  onChange={handleSearchChange}
-                  placeholder="Search by Vendor Name"
-                />
-              </form>
-              {/* Search Icon */}
-              <FaSearch className="absolute right-4 top-5 transform -translate-y-1/2 text-gray-500" />
+      <div
+        className="rounded-2xl border p-4 sm:p-5 shadow-sm"
+        style={{
+          backgroundColor: theme?.cardBg || "#FFFFFF",
+          borderColor: theme?.cardBorder || "#E5EAF0",
+        }}
+      >
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h1
+              className="text-xl sm:text-2xl font-bold"
+              style={{ color: theme?.pageTitle || "#17365D" }}
+            >
+              Vendors Management
+            </h1>
+            <p className="text-sm mt-1" style={{ color: theme?.pageDescription || "#64748B" }}>
+              View, search and manage all vendors.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+            <div className="relative w-full sm:w-72">
+              <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+              <input
+                type="text"
+                name="vendorName"
+                aria-label="Search by vendor name"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search by Vendor Name"
+                className="w-full rounded-lg border bg-white pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2"
+                style={{
+                  borderColor: theme?.inputBorder || "#CBD5E1",
+                  color: theme?.inputText || "#334155",
+                  "--tw-ring-color": theme?.focusRing || "#4FA8E533",
+                }}
+              />
             </div>
-            <div className="flex  items-center">
-              <FaFilter />
-              &nbsp;
-              <p>Filter</p>
-            </div>
+            <Button
+              label="Create Vendor"
+              icon="pi pi-plus"
+              variant="primary"
+              className="whitespace-nowrap"
+              onClick={openCreateDialog}
+            />
           </div>
         </div>
-        <hr className="border-t-2 border-[#000000]  my-2" />
-
-        {/* /////////////////////// Table ///////////////////////////////////*/}
-
-        <div className="p-2 font-light overflow-x-auto">
-          <table className="table-auto w-full">
-            <thead>
-              <tr>
-                <th className="px-6 py-4 font-bold text-center">Vendor ID</th>
-                <th className="px-6 py-4 font-bold text-center">Vendor Name</th>
-                <th className="px-6 py-4 font-bold text-center">
-                  Contact Number
-                </th>
-                <th className="px-6 py-4 font-bold text-center">Category</th>
-                <th className="px-6 py-4 font-bold text-center">Action</th>
-              </tr>
-            </thead>
-            <tr>
-              <td colSpan="13">
-                <hr className="border-t-2 border-light my-2" />
-              </td>
-            </tr>
-            <tbody>
-              {vendorAllDetails?.data?.vendors?.map((vndr) => (
-                <tr className="border-b-2 border-gray-300" key={vndr._id}>
-                  <td className="px-4 py-2 font-medium text-center text-gray-500">
-                    {vndr.vendorId}
-                  </td>
-
-                  <td className="px-4 py-1 font-medium text-center text-gray-500">
-                    {vndr?.vendorName}
-                  </td>
-                  <td className="px-4 py-1 font-medium text-center text-gray-500">
-                    {vndr?.contactNumber}
-                  </td>
-                  <td className="px-4 py-1 font-medium text-center text-gray-500">
-                    {vndr?.category}
-                  </td>
-
-                  <td className="px-4 py-1 font-medium text-center text-gray-500">
-                    <button
-                      className="bg-[#56AAC5] w-[130px] text-[15px] text-white px-2 py-1 rounded-md hover:scale-[1.1] transition duration-300"
-                      onClick={() => {
-                        handleit(vndr._id);
-                      }}
-                    >
-                      view Details
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination Component */}
-        <Pagination
-          currentPage={vendorAllDetails?.data?.pagination?.currentPage}
-          totalPages={vendorAllDetails?.data?.pagination?.totalPages}
-          onPageChange={onPageChange}
-          onItemsPerPageChange={onItemsPerPageChange}
-        />
       </div>
+
+      <div
+        className="rounded-2xl border p-4 sm:p-5 shadow-sm"
+        style={{
+          backgroundColor: theme?.cardBg || "#FFFFFF",
+          borderColor: theme?.cardBorder || "#E5EAF0",
+        }}
+      >
+        <Table
+          data={vendors}
+          columns={columns}
+          loading={loading}
+          emptyMessage={search ? "No vendors match your search." : "No vendors found."}
+        />
+
+        <div className="mt-4">
+          <Pagination
+            currentPage={pagination?.currentPage || 1}
+            totalPages={pagination?.totalPages || 1}
+            totalItems={pagination?.totalItems || vendors.length}
+            itemsPerPage={limit}
+            showRowPerPage
+            onPageChange={(newPage) => setPage(newPage)}
+            onItemsPerPageChange={(newLimit) => {
+              setLimit(newLimit);
+              setPage(1);
+            }}
+          />
+        </div>
+      </div>
+
       {isDialogOpen && (
         <Dialog
-          vendo={edit ? vendor : null}
+          key={editingVendor?.vendor?._id || "create"}
+          vendo={editingVendor}
           openDialog={isDialogOpen}
           closeDialog={closeDialog}
         />
       )}
-      {!edit && <Dialog openDialog={isDialogOpen} closeDialog={closeDialog} />}
-    </>
+    </div>
   );
 };
 

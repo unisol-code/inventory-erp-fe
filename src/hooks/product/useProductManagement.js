@@ -30,7 +30,7 @@ const useProductManagement = () => {
   const [productDetails, setProductDetails] = useRecoilState(
     getProductDetailsAtom
   );
-  const [addProduct, setAddProduct] = useRecoilState(createProductAtom);
+  const [addProduct] = useRecoilState(createProductAtom);
   const [productTypes, setProductTypes] = useRecoilState(productTypesAtom);
   const [topSellingProducts, setTopSellingProducts] = useRecoilState(
     allTopSellingProductsAtom
@@ -108,7 +108,6 @@ const useProductManagement = () => {
   };
 
   const fetchAllProducts = async (page, limit) => {
-    console.log("page", page, "+", "limit", limit);
     setLoading(true);
     try {
       const params = new URLSearchParams({
@@ -150,7 +149,6 @@ const useProductManagement = () => {
 
   const createProduct = async (data) => {
     setLoading(true);
-    console.log("use Hook: ", data);
     try {
       fetchData({
         method: "POST",
@@ -273,7 +271,7 @@ const useProductManagement = () => {
     }
   };
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [, setIsEditing] = useState(false);
 
   const updatedProductDetails = async (id, values) => {
     setLoading(true);

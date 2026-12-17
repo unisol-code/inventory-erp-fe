@@ -1,24 +1,25 @@
-import { useCallback, useEffect, useState } from "react";
-import { Eye } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Eye, Search } from "lucide-react";
 import AddNewProductDialog from "../../../../components/Dialog/AddNewProductDialog";
-import { CiSearch } from "react-icons/ci";
-import { FaFilter } from "react-icons/fa";
-import { IoAddOutline } from "react-icons/io5";
-import useProductManagement from "../../../../hooks/product/useProductManagement";
 import ProductDetails from "../../../../components/Dialog/ProductDetails";
 import Pagination from "../../../../components/common/Pagination";
+import Button from "../../../../components/common/Button";
+import BreadCrumb from "../../../../components/common/BreadCrumb";
+import useProductManagement from "../../../../hooks/product/useProductManagement";
+import { useTheme } from "../../../../hooks/theme/useTheme";
 import { debounce } from "lodash";
 
 const ProductManagement = () => {
-  const [selectId, setSelectedId] = useState(null);
+  const { theme } = useTheme();
+  const [selectedId, setSelectedId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [isAddNewProductDialogOpen, setIsAddNewProductDialogOpen] =
-    useState(false);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [viewDetail, setViewDetails] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
   const {
+    loading,
     fetchAllProducts,
     fetchEmergencyRequiredItem,
     fetchProductDetails,
@@ -32,244 +33,276 @@ const ProductManagement = () => {
     topSellingProducts,
     productById,
   } = useProductManagement();
+
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value) => {
+        if (value) {
+          fetchSearchAllProducts({ productName: value });
+        } else {
+          fetchAllProducts(1, limit);
+        }
+      }, 500),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hook callbacks are recreated on every render
+    [limit]
+  );
+
   useEffect(() => {
-    fetchAllProducts(page, limit);
+    fetchAllProducts(1, limit);
     fetchEmergencyRequiredItem();
     fetchProductDetails();
     fetchTopSellingProducts();
+    return () => {
+      debouncedSearch.cancel();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  /* const handleSearch = () => {
-    if (searchTerm.trim()) {
-      // search function
-    } else {
-      console.log("Please enter a search term.");
-    }
-  }; */
-
-  const debouncedSearch = useCallback(
-    debounce((value) => {
-      if (value) {
-        fetchSearchAllProducts({ productName: value });
-      } else {
-        fetchAllProducts(page, limit);
-      }
-    }, 500),
-    [page, limit]
-  );
 
   const handleSearch = (e) => {
     const { value } = e.target;
     setSearchTerm(value);
+    setPage(1);
     debouncedSearch(value);
   };
 
-  console.log("allProducts :", allProducts);
-  console.log("emergencyRequiredItem :", emergencyRequiredItem);
-  console.log("product detail: ", productDetails);
-  console.log("topSellingProducts: ", topSellingProducts);
-
-  const handleViewDetails = (id) => {
-    console.log("id:", id);
+  const handleViewDetails = async (id) => {
     setSelectedId(id);
-    fetchProductById(id);
+    await fetchProductById(id);
     setViewDetails(true);
   };
-  console.log("productById :", productById);
+
+  const closeViewDetails = () => {
+    setViewDetails(false);
+    setSelectedId(null);
+    resetProductById();
+  };
 
   const onPageChange = (data) => {
-    console.log("data", data);
     setPage(data);
     fetchAllProducts(data, limit);
   };
 
   const onItemsPerPageChange = (data) => {
+    setPage(1);
     setLimit(data);
-    fetchAllProducts(page, data);
+    fetchAllProducts(1, data);
+  };
+
+  const products = allProducts?.products || [];
+  const cardStyle = {
+    backgroundColor: theme?.cardBg || "#FFFFFF",
+    borderColor: theme?.cardBorder || "#E5EAF0",
   };
 
   return (
-    <div className="w-full flex flex-col gap-2">
-      <div className="bg-white rounded-2xl w-full h-[66px] flex items-center justify-between px-[30px]">
-        <h2 className="font-semibold text-xl">ProductManagement</h2>
-        <button
-          className="text-[#1A6A85] bg-[#CBE5ED] border border-[#1A6A85] rounded-md py-2 px-4 flex justify-center items-center gap-2"
-          onClick={() => setIsAddNewProductDialogOpen(true)}
-        >
-          <IoAddOutline />
-          Add Product
-        </button>
-        {isAddNewProductDialogOpen && (
-          <AddNewProductDialog
-            onClose={() => setIsAddNewProductDialogOpen(false)}
-          />
-        )}
+    <div className="w-full flex flex-col gap-3">
+      <BreadCrumb paths={[{ label: "Product Management" }]} />
+
+      <div
+        className="rounded-2xl border shadow-sm p-4 sm:px-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        style={cardStyle}
+      >
+        <h1 className="font-bold text-xl sm:text-2xl" style={{ color: theme?.pageTitle || "#17365D" }}>
+          Product Management
+        </h1>
+        <Button
+          label="Add Product"
+          icon="pi pi-plus"
+          variant="primary"
+          onClick={() => setIsAddDialogOpen(true)}
+        />
+        {isAddDialogOpen && <AddNewProductDialog onClose={() => setIsAddDialogOpen(false)} />}
       </div>
-      <div className="bg-white rounded-2xl w-full flex flex-col p-2">
-        {/* top 3 cards */}
 
-        <div className="grid grid-cols-3 h-[217px] gap-2">
-          <div className="flex flex-col gap-2 col-span-1 w-full h-full shadow-xl rounded-xl border border-[#A7A7A7] p-2">
-            <h2 className="font-bold">Product Details</h2>
-            <div className="flex-1 flex flex-col px-2 gap-2">
-              <div className="flex w-full justify-between items-center">
-                {" "}
-                <h3 className="text-red-600">Out of Stock Item</h3>{" "}
-                <p>{productDetails?.outOfStock}</p>
+      <div className="rounded-2xl border shadow-sm p-4 space-y-4" style={cardStyle}>
+        {/* Summary cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div
+            className="flex flex-col gap-2 rounded-xl border p-4"
+            style={{ borderColor: theme?.cardBorder || "#E5EAF0" }}
+          >
+            <h2 className="font-semibold text-sm" style={{ color: theme?.headingColor || "#17365D" }}>
+              Product Details
+            </h2>
+            <div className="flex flex-col gap-2 text-sm">
+              <div className="flex justify-between items-center gap-2">
+                <span className="text-red-600">Out of Stock Item</span>
+                <span className="font-semibold">{productDetails?.outOfStock ?? "—"}</span>
               </div>
-              <div className="flex w-full justify-between items-center">
-                {" "}
-                <h3>Total Item Group</h3>{" "}
-                <p>{productDetails?.totalItemGroups}</p>
+              <div className="flex justify-between items-center gap-2">
+                <span>Total Item Group</span>
+                <span className="font-semibold">{productDetails?.totalItemGroups ?? "—"}</span>
               </div>
-              <div className="flex w-full justify-between items-center">
-                {" "}
-                <h3>Total Item</h3> <p>{productDetails?.totalItems}</p>
+              <div className="flex justify-between items-center gap-2">
+                <span>Total Item</span>
+                <span className="font-semibold">{productDetails?.totalItems ?? "—"}</span>
               </div>
             </div>
           </div>
-          <div className="flex flex-col gap-2 col-span-1 w-full h-full shadow-xl rounded-xl border border-[#A7A7A7] p-2">
-            <h2 className="font-bold">Top Selling Item</h2>
-            <div className="flex-1 flex flex-col px-2 gap-1">
-              {topSellingProducts?.products?.map((product, index) => (
-                <div
-                  key={index}
-                  className="w-full flex justify-start items-center gap-4"
-                >
-                  <img
-                    src={product?.productImage}
-                    alt="img"
-                    className="h-[30px] w-[30px]"
-                  />
-                  <h3>{product?.productName}</h3>
-                </div>
-              ))}
+
+          <div
+            className="flex flex-col gap-2 rounded-xl border p-4"
+            style={{ borderColor: theme?.cardBorder || "#E5EAF0" }}
+          >
+            <h2 className="font-semibold text-sm" style={{ color: theme?.headingColor || "#17365D" }}>
+              Top Selling Item
+            </h2>
+            <div className="flex flex-col gap-2 max-h-40 overflow-y-auto text-sm">
+              {topSellingProducts?.products?.length ? (
+                topSellingProducts.products.map((product, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    {product?.productImage && (
+                      <img
+                        src={product.productImage}
+                        alt=""
+                        className="h-8 w-8 rounded object-cover"
+                      />
+                    )}
+                    <span>{product?.productName}</span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-slate-500">No data available.</p>
+              )}
             </div>
           </div>
-          <div className="flex flex-col gap-2 col-span-1 w-full h-full shadow-xl rounded-xl border border-[#A7A7A7] p-2">
-            <h2 className="font-bold">Emergency Required Item</h2>
-            <div className="flex-1 flex flex-col px-2 gap-2">
-              {emergencyRequiredItem?.products?.map((item, index) => (
-                <div
-                  key={index}
-                  className="flex w-full justify-between items-center"
-                >
-                  <span className="flex gap-2 items-center">
-                    <img
-                      src={item?.image}
-                      alt="img"
-                      className="h-[30px] w-[30px]"
-                    />{" "}
-                    <h3 className="text-[#A7A7A7] font-semibold">
-                      {item?.productName}
-                    </h3>
-                  </span>
-                  {item?.quantity === 0 ? (
-                    <p className="text-red-600 font-semibold">out of stock</p>
-                  ) : (
-                    <p className="text-[#FFB800] font-semibold">
-                      {item?.quantity} left
-                    </p>
-                  )}
-                </div>
-              ))}
+
+          <div
+            className="flex flex-col gap-2 rounded-xl border p-4"
+            style={{ borderColor: theme?.cardBorder || "#E5EAF0" }}
+          >
+            <h2 className="font-semibold text-sm" style={{ color: theme?.headingColor || "#17365D" }}>
+              Emergency Required Item
+            </h2>
+            <div className="flex flex-col gap-2 max-h-40 overflow-y-auto text-sm">
+              {emergencyRequiredItem?.products?.length ? (
+                emergencyRequiredItem.products.map((item, index) => (
+                  <div key={index} className="flex w-full justify-between items-center gap-2">
+                    <span className="flex gap-2 items-center min-w-0">
+                      {item?.image && (
+                        <img src={item.image} alt="" className="h-8 w-8 rounded object-cover" />
+                      )}
+                      <span className="truncate text-slate-600 font-medium">
+                        {item?.productName}
+                      </span>
+                    </span>
+                    {item?.quantity === 0 ? (
+                      <span className="text-red-600 font-semibold whitespace-nowrap">
+                        out of stock
+                      </span>
+                    ) : (
+                      <span className="text-amber-600 font-semibold whitespace-nowrap">
+                        {item?.quantity} left
+                      </span>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <p className="text-slate-500">No data available.</p>
+              )}
             </div>
           </div>
         </div>
 
-        {/* search bar and filter */}
-
-        <div className="mt-4 px-6 w-full flex items-center gap-4 py-2">
-          <span className="relative min-w-[40%]">
-            <CiSearch
-              onClick={handleSearch}
-              className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-2xl cursor-pointer hover:scale-[1.1] transition duration-300 hover:text-black"
-            />
-            <input
-              type="text"
-              placeholder="Quick Search"
-              className="border w-full h-[40px] rounded-full pl-12 pr-4 py-2 border-gray-500"
-              value={searchTerm}
-              onChange={handleSearch}
-              /* onKeyDown={(e) => {
-                if (e.key === "Enter") handleSearch();
-              }} */
-            />
-          </span>
-          {/* <FaFilter /> */}
+        {/* Search */}
+        <div className="relative w-full sm:max-w-md">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            size={18}
+            aria-hidden="true"
+          />
+          <label htmlFor="product-search" className="sr-only">
+            Quick search products
+          </label>
+          <input
+            id="product-search"
+            type="text"
+            placeholder="Quick Search"
+            className="border w-full h-10 rounded-full pl-10 pr-4 text-sm focus:outline-none focus:ring-2"
+            style={{
+              borderColor: theme?.inputBorder || "#CBD5E1",
+              backgroundColor: theme?.inputBg || "#FFFFFF",
+              color: theme?.inputText || "#334155",
+              "--tw-ring-color": theme?.focusRing || "#4FA8E533",
+            }}
+            value={searchTerm}
+            onChange={handleSearch}
+          />
         </div>
 
-        {/* Table Section */}
-        <div className="w-full">
-          <div className="border-t border-gray-300 w-full h-[400px] overflow-auto ">
-            <table
-              className="table-auto w-full"
-              style={{ fontSize: "14px", fontWeight: 400, color: "#a6a3a3" }}
-            >
-              <thead className="text-gray-400 font-light">
-                <tr>
-                  <th className="text-left px-4 py-4">Product Name</th>
-                  <th className="text-center px-4 py-4"> Code</th>
-                  <th className="text-center px-4 py-4">Item Group</th>
-                  <th className="text-center px-4 py-4">Last Purchase</th>
-                  <th className="text-center px-4 py-4">Quantity Unit</th>
-                  <th className="text-center px-4 py-4">Price</th>
-                  <th className="text-center px-4 py-4">Action</th>
+        {/* Table */}
+        <div className="border-t border-slate-200 pt-2">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-sm">
+              <thead>
+                <tr className="text-left text-slate-500">
+                  <th className="px-4 py-3 font-medium">Product Name</th>
+                  <th className="px-4 py-3 font-medium text-center">Code</th>
+                  <th className="px-4 py-3 font-medium text-center">Item Group</th>
+                  <th className="px-4 py-3 font-medium text-center">Last Purchase</th>
+                  <th className="px-4 py-3 font-medium text-center">Quantity Unit</th>
+                  <th className="px-4 py-3 font-medium text-center">Price</th>
+                  <th className="px-4 py-3 font-medium text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {allProducts?.products?.map((product) => (
-                  <tr key={product?._id} className="border-t">
-                    <td className="text-left px-4 py-4">
-                      {product?.productName}
-                    </td>
-                    <td className="text-center px-4 py-4">{product?.srNo}</td>
-                    <td className="text-center px-4 py-4">
-                      {product?.productType}
-                    </td>
-                    <td className="text-center px-4 py-4">
-                      {product?.lastPurchase}
-                    </td>
-                    <td className="text-center px-4 py-4">
-                      {product?.quantity}
-                    </td>
-                    <td className="text-center px-4 py-4">
-                      {product?.companyPrice}
-                    </td>
-                    <td className="text-right px-4 py-4">
-                      <button
-                        onClick={() => handleViewDetails(product?._id)}
-                        className="flex items-center gap-1.5 clientview text-white px-3 py-1 rounded bg-[#3aa5c9] "
-                        // onClick={() => console.log("View Details:", item)}
-                      >
-                        <Eye size={14} />
-                        View Details
-                      </button>
-                      {selectId === product?._id && productById && (
-                        <ProductDetails
-                          data={productById}
-                          openViewDetails={viewDetail}
-                          closeViewDetails={() => {
-                            setViewDetails(false);
-                            resetProductById();
-                          }}
-                        />
-                      )}
+                {loading && products.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 text-center text-slate-500">
+                      Loading products...
                     </td>
                   </tr>
-                ))}
+                ) : products.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 text-center text-slate-500">
+                      {searchTerm ? "No products match your search." : "No products found."}
+                    </td>
+                  </tr>
+                ) : (
+                  products.map((product) => (
+                    <tr key={product?._id} className="border-t border-slate-100 hover:bg-slate-50">
+                      <td className="px-4 py-3">{product?.productName || "—"}</td>
+                      <td className="px-4 py-3 text-center">{product?.srNo || "—"}</td>
+                      <td className="px-4 py-3 text-center">{product?.productType || "—"}</td>
+                      <td className="px-4 py-3 text-center">{product?.lastPurchase || "—"}</td>
+                      <td className="px-4 py-3 text-center">{product?.quantity ?? "—"}</td>
+                      <td className="px-4 py-3 text-center">{product?.companyPrice ?? "—"}</td>
+                      <td className="px-4 py-3 text-right">
+                        <Button
+                          label="View Details"
+                          icon={<Eye size={14} />}
+                          variant="primary"
+                          className="!py-1.5 !px-3 !text-sm whitespace-nowrap"
+                          onClick={() => handleViewDetails(product?._id)}
+                        />
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
-          <Pagination
-            currentPage={allProducts?.pagination?.currentPage}
-            totalPages={allProducts?.pagination?.totalPages}
-            onPageChange={onPageChange}
-            onFilterChange={onItemsPerPageChange}
-          />
-        </div>
 
-        {/*  */}
+          {selectedId && viewDetail && productById && (
+            <ProductDetails
+              data={productById}
+              openViewDetails={viewDetail}
+              closeViewDetails={closeViewDetails}
+            />
+          )}
+
+          <div className="mt-4">
+            <Pagination
+              currentPage={allProducts?.pagination?.currentPage || page}
+              totalPages={allProducts?.pagination?.totalPages || 1}
+              totalItems={allProducts?.pagination?.totalItems || products.length}
+              itemsPerPage={limit}
+              showRowPerPage
+              onPageChange={onPageChange}
+              onItemsPerPageChange={onItemsPerPageChange}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

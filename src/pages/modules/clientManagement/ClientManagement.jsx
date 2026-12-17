@@ -19,6 +19,7 @@ const ClientManagement = () => {
   const [selectedId, setSelectedId] = useState(null);
   const { theme } = useTheme();
   const {
+    loading,
     fetchClientListByQuery,
     fetchClientDetailsById,
     resetFetchClientDetailsById,
@@ -40,11 +41,13 @@ const ClientManagement = () => {
     fetchMouValidity();
     fetchStockName();
     fetchManufacturerName();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [createClient]);
 
   useEffect(() => {
     const trimmedSearchTerm = searchTerm.trim();
     fetchClientListByQuery(page, limit, trimmedSearchTerm);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [searchTerm, page, limit]);
 
   const handleSearchInputChange = (e) => {
@@ -108,9 +111,12 @@ const ClientManagement = () => {
     <div className="container mx-auto client">
       <BreadCrumb paths={breadcrumbPaths} />
 
-      <div className="bg-white shadow-lg rounded-xl p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: theme?.accentColor || "#2D3748" }}>
+      <div className="bg-white shadow-lg rounded-xl p-4 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-6">
+          <h1
+            className="text-xl sm:text-2xl font-bold"
+            style={{ color: theme?.accentColor || "#2D3748" }}
+          >
             Client Management
           </h1>
           <Button
@@ -139,6 +145,7 @@ const ClientManagement = () => {
         <Table
           data={clientsByQuery?.clients || []}
           columns={columns}
+          loading={loading}
           emptyMessage="No clients found."
         />
 

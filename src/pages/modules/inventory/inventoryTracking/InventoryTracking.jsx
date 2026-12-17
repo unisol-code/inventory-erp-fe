@@ -90,21 +90,23 @@ const InventoryTracking = () => {
       <BreadCrumb paths={breadcrumbPaths} />
 
       <div className="bg-white shadow-lg rounded-xl p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold" style={{ color: theme?.accentColor || "#2D3748" }}>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
+          <h1 className="text-xl sm:text-2xl font-bold" style={{ color: theme?.accentColor || "#2D3748" }}>
             Inventory Tracking
           </h1>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             <select
-              className="w-40 h-10 border border-gray-300 rounded-lg px-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Tracking type"
+              className="w-full sm:w-40 h-10 border border-gray-300 rounded-lg px-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
               defaultValue="Sell"
             >
               <option value="Sell">Sell</option>
               <option value="Buy">Buy</option>
             </select>
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <input
-                className="w-[300px] h-10 border border-gray-300 rounded-full pl-12 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                aria-label="Search by product"
+                className="w-full sm:w-[300px] h-10 border border-gray-300 rounded-full pl-12 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 type="text"
                 value={searchValue}
                 onChange={handleSearchChange}

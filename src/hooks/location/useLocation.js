@@ -7,7 +7,7 @@ import useFetch from "../useFetch";
 const useLocation = () => {
     const [fetchData] = useFetch();
     const [loading, setLoading] = useState(true);
-    const [errors, setErrors] = useState("");
+    const [errors] = useState("");
     const [countryLocation, setCountryLocation] = useRecoilState(countryLocationAtom);
     const [stateLocation, setStateLocation] = useRecoilState(stateLocationAtom);
     const [cityLocation, setCityLocation] = useRecoilState(cityLocationAtom);
@@ -24,7 +24,6 @@ const useLocation = () => {
                 }
             });
         } catch (error) {
-            // eslint-disable-next-line no-console getCities?stateCode=MH
             console.error("Error updating:", error);
             setLoading(false);
         }
@@ -42,7 +41,6 @@ const useLocation = () => {
                 }
             });
         } catch (error) {
-            // eslint-disable-next-line no-console getCities?stateCode=MH
             console.error("Error updating:", error);
             setLoading(false);
         }
@@ -60,7 +58,6 @@ const useLocation = () => {
                 }
             });
         } catch (error) {
-            // eslint-disable-next-line no-console getCities?stateCode=MH
             console.error("Error updating:", error);
             setLoading(false);
         }

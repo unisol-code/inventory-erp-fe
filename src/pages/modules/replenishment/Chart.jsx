@@ -1,62 +1,29 @@
-import React from "react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid } from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
-const Chart = () => {
-  const data = [
-    {
-      name: "2019",
-      uv: 4000,
-      pv: 2400,
-      amt: 2400,
-    },
-    {
-      name: "2020",
-      uv: 3000,
-      pv: 1398,
-      amt: 2210,
-    },
-    {
-      name: "2021",
-      uv: 2000,
-      pv: 9800,
-      amt: 2290,
-    },
-    {
-      name: "2022",
-      uv: 2780,
-      pv: 3908,
-      amt: 2000,
-    },
-    {
-      name: "2023",
-      uv: 1890,
-      pv: 4800,
-      amt: 2181,
-    },
-    {
-      name: "2024",
-      uv: 2390,
-      pv: 3800,
-      amt: 2500,
-    },
-    {
-      name: "2025",
-      uv: 3490,
-      pv: 4300,
-      amt: 2100,
-    },
-  ];
-  return (
-    <div>
-      <LineChart width={600} height={200} data={data}>
-        <XAxis dataKey="name" />
-        <YAxis />
+const data = [
+  { name: "2019", sell: 4000, inventory: 2400 },
+  { name: "2020", sell: 3000, inventory: 1398 },
+  { name: "2021", sell: 2000, inventory: 9800 },
+  { name: "2022", sell: 2780, inventory: 3908 },
+  { name: "2023", sell: 1890, inventory: 4800 },
+  { name: "2024", sell: 2390, inventory: 3800 },
+  { name: "2025", sell: 3490, inventory: 4300 },
+];
+
+const Chart = () => (
+  <div className="w-full h-56">
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+        <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+        <YAxis tick={{ fontSize: 11 }} width={40} />
         <CartesianGrid stroke="#eee" strokeDasharray="5 5" />
-        <Line type="monotone" dataKey="uv" stroke="#8884d8" />
-        <Line type="monotone" dataKey="pv" stroke="#82ca9d" />
+        <Tooltip />
+        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <Line type="monotone" dataKey="sell" name="Sell" stroke="#4FA8E5" strokeWidth={2} />
+        <Line type="monotone" dataKey="inventory" name="Inventory" stroke="#D9A400" strokeWidth={2} />
       </LineChart>
-    </div>
-  );
-};
+    </ResponsiveContainer>
+  </div>
+);
 
 export default Chart;

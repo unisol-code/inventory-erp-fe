@@ -13,7 +13,6 @@ export const inventoryManagementAtom = atom(createPersistedAtom("inventoryManage
 
 export const ordersAndShipmentsAtom = atom(createPersistedAtom("ordersAndShipments", null));
 
-export const shipmentsListAtom = atom(createPersistedAtom("shipmentsList", null));
 
 export const warehouseInventoryStatsAtom = atom(createPersistedAtom("warehouseInventoryStats", null));
  

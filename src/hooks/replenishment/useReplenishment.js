@@ -1,6 +1,6 @@
-import { useRecoilState, useSetRecoilState } from "recoil";
+import { useRecoilState } from "recoil";
 import conf from "../../config/index";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useMemo } from "react";
 import useFetch from "../useFetch";
 import { debounce } from "lodash";
 import {
@@ -18,8 +18,8 @@ const useReplenishment = () => {
     useRecoilState(ReplenishmentProductByIdAtom);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchTopSellingProducts = useCallback(
-    debounce(async () => {
+  const fetchTopSellingProducts = useMemo(
+    () => debounce(async () => {
       setLoading(true);
       try {
         const res = await fetchData({
@@ -30,11 +30,12 @@ const useReplenishment = () => {
           setTopSellingProducts(res);
         }
       } catch (error) {
-        console.log("error while fetching TopSellingProducts");
+        console.error("Error fetching top selling products:", error);
       } finally {
         setLoading(false);
       }
     }, 500),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchData and recoil setter are stable
     [searchTerm]
   );
 
@@ -48,33 +49,32 @@ const useReplenishment = () => {
       if (res) {
         setReplenishmentProductById(res);
       }
+      return res || null;
     } catch (error) {
-      // eslint-disable-next-line no-console
-      console.log("error while fetching ReplenishmentProductById");
-      //setErrors(error?.response?.data?.error);
+      console.error("Error fetching replenishment product:", error);
+      return null;
     } finally {
-      setLoading(false); // Ensure loading state is cleared after operation
+      setLoading(false);
     }
   };
 
   const createReplenishment = async (data) => {
     setLoading(true);
     try {
-      fetchData({
+      const res = await fetchData({
         method: "POST",
         url: `${conf.apiBaseUrl}replenishment/AddNewReplenishment`,
         data: data,
-      }).then((res) => {
-        setLoading(false);
-        if (res?.success) {
-          // setAddProposal(res);
-          toast.success(res?.message);
-        }
       });
+      if (res) {
+        toast.success(res?.message || "Replenishment created successfully.");
+      }
+      return res || null;
     } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error("Error updating:", error);
-      toast.error(error?.response?.data?.error);
+      console.error("Error creating replenishment:", error);
+      toast.error(error?.message || "Failed to create replenishment.");
+      return null;
+    } finally {
       setLoading(false);
     }
   };

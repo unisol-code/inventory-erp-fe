@@ -1,38 +1,31 @@
 import { Filter, Search, CirclePlus, ArrowUpDown, Eye } from "lucide-react";
-import { useEffect, useCallback } from "react";
+import { useEffect, useMemo } from "react";
 import AddNewPurchaseDialog from "../../../../components/Dialog/AddNewPurchaseDialog";
 import { useState } from "react";
 import usePurchase from "../../../../hooks/product/usePurchaseManagement";
 import { useNavigate } from "react-router-dom";
 import { debounce } from "lodash";
-import { Formik } from "formik";
 
 const PurchaseOrder = () => {
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit] = useState(10);
   const [isAddNewPurchaseDialogOpen, setIsAddNewPurchaseDialogOpen] =
     useState(false);
   const {
     fetchAllPurchaseOrders,
     purchaseOrders,
-    loading,
     fetchPurchaseOrderById,
-    purchaseOrderDetails,
     fetchSearchPurchaseOrders,
     fetchPurchaseOrderByOrderNo,
   } = usePurchase();
 
   useEffect(() => {
     fetchAllPurchaseOrders(page, limit);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, [page, limit]);
 
   const handlePageChange = (newPage) => {
     setPage(newPage);
-  };
-
-  const handleLimitChange = (newLimit) => {
-    setLimit(newLimit);
-    setPage(1);
   };
 
   const navigate = useNavigate();
@@ -41,15 +34,17 @@ const PurchaseOrder = () => {
     fetchPurchaseOrderById(id);
   };
 
-  const debouncedSearch = useCallback(
-    debounce((value) => {
-      if (value) {
-        fetchSearchPurchaseOrders({ poOrderNo: value });
-        fetchPurchaseOrderByOrderNo(value);
-      } else {
-        fetchAllPurchaseOrders(page, limit);
-      }
-    }, 500),
+  const debouncedSearch = useMemo(
+    () =>
+      debounce((value) => {
+        if (value) {
+          fetchSearchPurchaseOrders({ poOrderNo: value });
+          fetchPurchaseOrderByOrderNo(value);
+        } else {
+          fetchAllPurchaseOrders(page, limit);
+        }
+      }, 500),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hook callbacks are recreated on every render
     [page, limit]
   );
 
@@ -119,7 +114,7 @@ const PurchaseOrder = () => {
     };
 
     return (
-      <div className="flex items-center justify-between px-6 py-4 border-t">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 sm:px-6 py-4 border-t">
         <div className="text-sm text-gray-600">
           Showing {startItem} to {endItem} of {totalCount} results
         </div>
@@ -185,7 +180,7 @@ const PurchaseOrder = () => {
         </div>
 
         {/* Controls */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           {/* Left side */}
           <div className="flex items-center space-x-2">
             <button
@@ -249,7 +244,8 @@ const PurchaseOrder = () => {
 
       {/* Table Section */}
       <div className="bg-white rounded-lg shadow-sm px-4">
-        <table className="w-full">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[820px]">
           <thead>
             <tr className="border-b-[2px] border-gray-300">
               {tableHeaders.map((header, index) => (
@@ -306,6 +302,7 @@ const PurchaseOrder = () => {
             ))}
           </tbody>
         </table>
+        </div>
 
         {/* Pagination */}
         {renderPagination()}

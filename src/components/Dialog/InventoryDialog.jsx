@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { Eye } from "lucide-react";
 
-import hplogo from "../../assets/images/image (4).png";
-import acer from "../../assets/images/image (5).png";
-import dell from "../../assets/images/image (6).png";
-import lenovo from "../../assets/images/image (7).png";
-import apple from "../../assets/images/image (8).png";
 import product from "../../assets/images/product.png";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ProductDetails from "../Dialog/ProductDetails";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
@@ -33,13 +27,12 @@ const columns = [
 ];
 
 const InventoryDialog = ({ openDialog, handleCloseDialog, onClose, data }) => {
-  // console.log("data", data);
+  //
   const { fetchProductById, productById } = useProductManagement();
   const [editing, setEditing] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
 
   const handleEditEvent = (id) => {
-    console.log("id", id);
     fetchProductById(id);
     setSelectedId(id);
     setEditing(true);

@@ -103,8 +103,7 @@ const CreateNewOrderDialog = ({ onClose }) => {
       approvedBy: "",
     },
     validationSchema: validationSchema,
-    onSubmit: async (values) => {
-      console.log("values", values);
+    onSubmit: async () => {
       try {
         //createProduct(values)
       } catch (error) {

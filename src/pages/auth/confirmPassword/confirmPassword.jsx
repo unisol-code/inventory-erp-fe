@@ -1,87 +1,109 @@
-import ConfirmPasswordImage from "../../../assets/images/confirmPasswordImage.png";
-import { useSignIn } from "../../../hooks/auth/useSignIn";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import { Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
+import ConfirmPasswordImage from "../../../assets/images/confirmPasswordImage.png";
+import AuthLayout from "../../../components/layouts/AuthLayout";
+import { useSignIn } from "../../../hooks/auth/useSignIn";
+
+const validationSchema = Yup.object({
+  password: Yup.string()
+    .min(6, "Password must be at least 6 characters")
+    .required("Password is required"),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref("password")], "Passwords must match")
+    .required("Confirm Password is required"),
+});
 
 const ConfirmPassword = () => {
-    const { confirmPassword, confirmPass } = useSignIn();
+  const { confirmPassword, loading } = useSignIn();
+  const email = sessionStorage.getItem("email");
 
-    const validationSchema = Yup.object().shape({
-        password: Yup.string().required("Password is required"),
-        confirmPassword: Yup.string()
-            .oneOf([Yup.ref("password"), null], "Enter Password and Confirm Password must match")
-            .required("Confirm Password is required"),
-    });
+  const formik = useFormik({
+    initialValues: { password: "", confirmPassword: "" },
+    validationSchema,
+    onSubmit: async (values) => {
+      if (!email) {
+        toast.error("Session expired. Please request a new code.");
+        return;
+      }
 
-    const email = sessionStorage.getItem('email');
+      const result = await confirmPassword({ email, password: values.password });
+      if (result.success) {
+        toast.success(result.data?.message || "Password reset successful");
+      } else {
+        toast.error(result.message);
+      }
+    },
+  });
 
-    const formik = useFormik({
-        initialValues: {
-            password: ""
-        },
-        validationSchema: validationSchema,
-        onSubmit: async (values) => {
-            try {
-                const data = {
-                    email: email,
-                    password: values.password
-                };
-                confirmPassword(data);
+  const fieldClass =
+    "w-full rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#4FA8E5]";
 
-
-            } catch (error) {
-                console.error("Error during sign-in:", error);
-            }
-        },
-    });
-
-
-    return (
-        <div className="w-full min-h-screen grid grid-cols-2">
-            <div className="bg-[#E5E4E0] flex flex-col items-center px-4 ">
-                <h1 className="font-bold text-3xl mt-[100px]">Confirm Password</h1>
-                <p className="w-[75%] my-[40px] text-[20px] text-center">
-                    Set your new password. Enter and confirm your password to reset it.
-                </p>
-                <form onSubmit={formik.handleSubmit} className="my-[40px] w-full flex flex-col gap-[30px]">
-                    <input
-                        type="password"
-                        required
-                        className="rounded-full h-[60px] bg-[#E1D4CB] placeholder-gray-800 px-4 w-[70%] mx-auto"
-                        placeholder="Enter password"
-                        name="password"
-                        value={formik.values.password}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                    />
-                    {formik.errors.password && formik.touched.password && (
-                        <div className="text-red-500 text-sm text-center">{formik.errors.password}</div>
-                    )}
-                    <input
-                        type="password"
-                        required
-                        className="rounded-full h-[60px] bg-[#E1D4CB] placeholder-gray-800 px-4 w-[70%] mx-auto"
-                        placeholder="Confirm password"
-                        name="confirmPassword"
-                        value={formik.values.confirmPassword}
-                        onChange={formik.handleChange}
-                        onBlur={formik.handleBlur}
-                    />
-                    {formik.errors.confirmPassword && formik.touched.confirmPassword && (
-                        <div className="text-red-500 text-sm text-center">{formik.errors.confirmPassword}</div>
-                    )}
-                    <button type="submit" className="rounded-full bg-[#E5C1A9] px-8 py-3 mx-auto">
-                        Submit
-                    </button>
-                </form>
-            </div>
-            <div className="flex justify-center items-center bg-[#E9EBF7]">
-                <div className="h-[600px] flex justify-center items-center">
-                    <img src={ConfirmPasswordImage} className="object-contain h-full w-full" alt="" />
-                </div>
-            </div>
+  return (
+    <AuthLayout
+      title="Confirm Password"
+      description="Set your new password. Enter and confirm it to reset your account password."
+      image={ConfirmPasswordImage}
+      imageAlt="Confirm password illustration"
+    >
+      <form onSubmit={formik.handleSubmit} noValidate className="space-y-5">
+        <div>
+          <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-1.5">
+            New password
+          </label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            autoComplete="new-password"
+            placeholder="Enter password"
+            className={fieldClass}
+            value={formik.values.password}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            aria-invalid={Boolean(formik.touched.password && formik.errors.password)}
+          />
+          {formik.touched.password && formik.errors.password && (
+            <p className="text-sm text-red-600 mt-1.5" role="alert">
+              {formik.errors.password}
+            </p>
+          )}
         </div>
-    );
+
+        <div>
+          <label htmlFor="confirmPassword" className="block text-sm font-semibold text-slate-700 mb-1.5">
+            Confirm password
+          </label>
+          <input
+            id="confirmPassword"
+            type="password"
+            name="confirmPassword"
+            autoComplete="new-password"
+            placeholder="Confirm password"
+            className={fieldClass}
+            value={formik.values.confirmPassword}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            aria-invalid={Boolean(formik.touched.confirmPassword && formik.errors.confirmPassword)}
+          />
+          {formik.touched.confirmPassword && formik.errors.confirmPassword && (
+            <p className="text-sm text-red-600 mt-1.5" role="alert">
+              {formik.errors.confirmPassword}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#4FA8E5] hover:bg-[#328FCF] disabled:bg-slate-300 text-white font-semibold py-3 transition-colors"
+        >
+          {loading ? <Loader2 size={18} className="animate-spin" /> : "Submit"}
+        </button>
+      </form>
+    </AuthLayout>
+  );
 };
 
 export default ConfirmPassword;

@@ -5,7 +5,7 @@ import conf from "../../config/index";
 import { toast } from 'react-toastify';
 import {
     allWareHousesAtom, createWareHouseAtom, getNewIDNumberAtom, warehouseTypesAtom, inventoryManagementAtom,
-    ordersAndShipmentsAtom, shipmentsListAtom, warehouseInventoryStatsAtom,
+    ordersAndShipmentsAtom, warehouseInventoryStatsAtom,
 } from "../../state/warehouseState/warehouseManagementState";
 
 const useWarehouseManagement = () => {
@@ -17,7 +17,6 @@ const useWarehouseManagement = () => {
     const [warehouseType, setWarehouseType] = useRecoilState(warehouseTypesAtom);
     const [inventoryManagement, setinventoryManagement] = useRecoilState(inventoryManagementAtom);
     const [ordersAndShipments, setOrdersAndShipments] = useRecoilState(ordersAndShipmentsAtom);
-    const [shipmentsList, setShipmentsList] = useRecoilState(shipmentsListAtom);
     const [inventoryLevel, setInventoryLevel] = useRecoilState(warehouseInventoryStatsAtom);
 
 
@@ -70,7 +69,7 @@ const useWarehouseManagement = () => {
                 }
             });
         } catch (error) {
-            // eslint-disable-next-line no-console
+             
             console.error("Error while Creating:", error);
             toast.error(error?.response?.data?.error);
             setLoading(false);
@@ -129,30 +128,13 @@ const useWarehouseManagement = () => {
         }
     };
 
-    const fetchShipmentList = async () => {
-        setLoading(true);
-        try {
-            fetchData({
-                method: "GET",
-                url: `${conf.apiBaseUrl}`,
-            }).then((res) => {
-                if (res) {
-                    setShipmentsList(res);
-                }
-            });
-        } catch (error) {
-            console.error("Error while fetching shipment list :", error);
-            setLoading(false);
-        }
-    };
-
     const fetchWarehouseInventoryStats = async (value) => {
         setLoading(true);
-        console.log("hooks val:", value)
         try {
+            const query = value ? `?warehouse=${encodeURIComponent(value)}` : "";
             fetchData({
                 method: "GET",
-                url: `${conf.apiBaseUrl}warehouse/getWarehouseInventoryStats?warehouse=${value}`,
+                url: `${conf.apiBaseUrl}warehouse/getWarehouseInventoryStats${query}`,
             }).then((res) => {
                 if (res) {
                     setInventoryLevel(res);
@@ -167,7 +149,7 @@ const useWarehouseManagement = () => {
     return {
         loading, fetchAllWareHouses, allWareHouse, fetchNewIdNumber, idNumber, createWareHouse, addWareHouse,
         fetchWarehouseTypes, warehouseType, fetchinventoryManagement, inventoryManagement, fetchOrdersAndShipmentsTypes,
-        ordersAndShipments, fetchShipmentList, shipmentsList, fetchWarehouseInventoryStats, inventoryLevel,
+        ordersAndShipments, fetchWarehouseInventoryStats, inventoryLevel,
     }
 }
 

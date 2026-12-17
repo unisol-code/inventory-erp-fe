@@ -12,6 +12,7 @@ const PieChart = () => {
 
   useEffect(() => {
     fetchWarehousePercentages();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   useEffect(() => {

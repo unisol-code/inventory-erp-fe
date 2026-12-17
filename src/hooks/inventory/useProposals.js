@@ -31,7 +31,7 @@ const useProposals = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }
@@ -55,7 +55,7 @@ const useProposals = () => {
         throw new Error(response?.message || "Failed to fetch quotation list");
       }
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }
@@ -73,7 +73,7 @@ const useProposals = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }
@@ -91,7 +91,7 @@ const useProposals = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }
@@ -111,7 +111,7 @@ const useProposals = () => {
         }
       })
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating:", error);
       toast.error(error?.response?.data?.error);
       setLoading(false);
@@ -131,7 +131,7 @@ const useProposals = () => {
         }
       })
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating ", error);
       toast.error(error?.response?.data?.error);
       setLoading(false);
@@ -159,7 +159,7 @@ const useProposals = () => {
           fetchPropsalList();
         }
       } catch (error) {
-        // eslint-disable-next-line no-console
+         
         console.error("Error updating email template:", error);
         toast.error(error?.response?.data?.error);
         setLoading(false);
@@ -181,7 +181,7 @@ const useProposals = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }
@@ -199,7 +199,7 @@ const useProposals = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }
@@ -217,7 +217,7 @@ const useProposals = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }
@@ -235,7 +235,7 @@ const useProposals = () => {
         }
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
+       
       console.error("Error updating email template:", error);
       setLoading(false);
     }

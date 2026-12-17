@@ -1,25 +1,22 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Formik, Form, FieldArray } from "formik";
+import { Formik, Form } from "formik";
 import { IoIosArrowBack } from "react-icons/io";
 import { useTender } from '../../../hooks/tender/useTender';
 import { FaEye } from 'react-icons/fa';
 import { IoMdDownload } from "react-icons/io";
 import { FaEdit } from "react-icons/fa";
-import { MdOutlineFileDownload } from "react-icons/md";
 
 const TenderDocuments = () => {
     const [isEditing, setIsEditing] = useState(false)
     const navigate = useNavigate();
     const { id } = useParams()
-    console.log("ID: ", id)
 
-    const { fetchTenderById, tenderById, updateTender, editTender } = useTender()
-    console.log("Doc:", tenderById?.data?.tenderCopy)
-    console.log("Res for Edit:", editTender)
+    const { fetchTenderById, tenderById, updateTender } = useTender()
 
     useEffect(() => {
         fetchTenderById(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
     }, [])
 
     const initialValues = {
@@ -47,10 +44,9 @@ const TenderDocuments = () => {
                 initialValues={initialValues}
                 onSubmit={(values) => {
                     updateTender(values, id);
-                    console.log("Values: ", id)
                 }}
             >
-                {({ values, handleChange, handleBlur }) => (
+                {({ handleChange, handleBlur }) => (
                     <Form>
 
                         <div className='flex flex-wrap gap-5 pl-8'>

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+/* eslint-disable react-hooks/rules-of-hooks -- legacy dialog: effect runs inside the Formik render callback with a stable order */
+import { useEffect, useState } from "react";
 import { Formik, Form, FieldArray } from "formik";
 import * as Yup from "yup";
 import PASTEL from "../../assets/images/newWarehouse-pastel.png";
@@ -182,7 +183,6 @@ const AddTenders = ({ onClose }) => {
     fetchStockName,
     stockName,
     createTender,
-    create,
     fetchNewSrNumber,
     newSrNumber,
   } = useTender();
@@ -192,9 +192,8 @@ const AddTenders = ({ onClose }) => {
     fetchNewSrNumber();
     fetchStockName();
     fetchProductTypes();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
-  console.log("stock name:", productTypes);
-  console.log("Create Res:", create);
 
   const initialValues = {
     tenderID: newSrNumber?.srNo,
@@ -254,8 +253,6 @@ const AddTenders = ({ onClose }) => {
 
   const handleSubmit = (values, { setSubmitting, resetForm }) => {
     // Multiple debugging logs
-    console.log("🚀 SUBMIT FUNCTION CALLED");
-    console.log("📝 Submitted Values:", values);
 
     try {
       // Explicit error handling
@@ -333,19 +330,16 @@ const AddTenders = ({ onClose }) => {
       initialValues={initialValues}
       validationSchema={validationSchema}
       onSubmit={(values, { setSubmitting, resetForm }) => {
-        console.log("📝 Formik Submission - Values:", values);
 
         try {
           // Explicit validation before submission
           validationSchema
             .validate(values, { abortEarly: false })
             .then(() => {
-              console.log("✅ Validation Successful");
 
               // Call create tender function
               createTender(values)
-                .then((response) => {
-                  console.log("🎉 Tender Creation Success:", response);
+                .then(() => {
                   resetForm();
                   onClose && onClose();
                 })
@@ -370,7 +364,6 @@ const AddTenders = ({ onClose }) => {
         handleChange,
         handleBlur,
         setFieldValue,
-        handleSubmit,
         isSubmitting,
       }) => {
         // Sync dates with Formik values
@@ -416,11 +409,11 @@ const AddTenders = ({ onClose }) => {
 
         return (
           <Form onSubmit={handleSubmit}>
-            <div className="fixed inset-0 justify-center z-50 ">
-              <div className="h-full w-screen flex justify-center items-center">
-                <div className="bg-white rounded-xl shadow-lg w-[990px] mx-auto">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4" role="dialog" aria-modal="true">
+              <div className="w-full max-w-5xl mx-auto">
+                <div className="bg-white rounded-xl shadow-lg w-full max-h-[92vh] flex flex-col overflow-hidden">
                   <div
-                    className="w-full flex items-center h-[53px] rounded-t-xl"
+                    className="w-full shrink-0 flex items-center h-[53px] rounded-t-xl px-4"
                     style={{ backgroundImage: `url(${PASTEL})` }}
                   >
                     <div className="flex-1 flex justify-center text-black text-2xl font-semibold">
@@ -433,15 +426,15 @@ const AddTenders = ({ onClose }) => {
                     </div>
                   </div>
 
-                  <div className="max-h-[600px] overflow-y-auto p-8 ml-10">
+                  <div className="flex-1 overflow-y-auto p-4 sm:p-8">
                     <div className="space-y-2">
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Tender ID:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="tenderID"
                           value={values.tenderID}
                           disabled
@@ -449,12 +442,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Tender Name:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="tenderName"
                           value={values.tenderName}
                           onChange={handleChange}
@@ -468,12 +461,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Title:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="title"
                           value={values.title}
                           onChange={handleChange}
@@ -487,12 +480,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Issue Date:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="issueDate"
                           value={dates.issueDate} // Sync with local state
                           onChange={handleDateChange("issueDate")} // Update state and Formik
@@ -506,12 +499,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Tender Floating Date:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="tenderFloatingDate"
                           value={dates.tenderFloatingDate} // Sync with local state
                           onChange={handleDateChange("tenderFloatingDate")} // Update state and Formik
@@ -526,11 +519,11 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-start">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Description:
                         </label>
                         <textarea
-                          className="w-[300px] h-[60px] text-sm border rounded-[3px] border-gray-300 px-4 py-2"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[60px] text-sm border rounded-[3px] border-gray-300 px-4 py-2"
                           rows="3"
                           name="description"
                           value={values.description}
@@ -545,12 +538,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Bidder Name:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="bidderName"
                           value={values.bidderName}
                           onChange={handleChange}
@@ -564,12 +557,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Document Download/Sale Start Date:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="documentDownloadStartDate"
                           value={dates.documentDownloadStartDate} // Sync with local state
                           onChange={handleDateChange(
@@ -586,12 +579,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Document Download/Sale End Date:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="documentDownloadEndDate"
                           value={dates.documentDownloadEndDate} // Sync with local state
                           onChange={handleDateChange("documentDownloadEndDate")} // Custom date handler
@@ -606,12 +599,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Bid Submission Start Date:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="bidSubmissionStartDate"
                           value={dates.bidSubmissionStartDate} // Sync with local state
                           onChange={handleDateChange("bidSubmissionStartDate")} // Custom date handler
@@ -626,12 +619,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Bid Submission End Date:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="bidSubmissionEndDate"
                           value={dates.bidSubmissionEndDate} // Sync with local state
                           onChange={handleDateChange("bidSubmissionEndDate")} // Custom date handler
@@ -646,12 +639,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Bid Validity:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="bidValidity"
                           value={values.bidValidity}
                           onChange={handleChange}
@@ -665,12 +658,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Prebid meeting address Portal:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="prebidMeetingAddressPortal"
                           value={values.prebidMeetingAddressPortal}
                           onChange={handleChange}
@@ -685,12 +678,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Technical Bid Opening Date:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="technicalBidOpeningDate"
                           value={dates.technicalBidOpeningDate} // Sync with local state
                           onChange={handleDateChange("technicalBidOpeningDate")} // Custom date handler
@@ -705,12 +698,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Period of work:
                         </label>
                         <input
                           type="number"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="periodOfWork"
                           value={values.periodOfWork}
                           onChange={handleChange}
@@ -724,12 +717,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Location:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="location"
                           value={values.location}
                           onChange={handleChange}
@@ -743,12 +736,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Pincode:
                         </label>
                         <input
                           type="number"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="pincode"
                           value={values.pincode}
                           onChange={handleChange}
@@ -762,12 +755,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Bid Opening Place:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="bidOpeningPlace"
                           value={values.bidOpeningPlace}
                           onChange={handleChange}
@@ -781,11 +774,11 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Product Category:
                         </label>
                         <select
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="productCategory"
                           value={values.productCategory}
                           onChange={handleChange}
@@ -806,12 +799,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Nature of Work:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="natureOfWork"
                           value={values.natureOfWork}
                           onChange={handleChange}
@@ -825,12 +818,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Proposals Invited By:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="proposalsInvitedBy"
                           value={values.proposalsInvitedBy}
                           onChange={handleChange}
@@ -845,12 +838,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Date of Opening of Financial Proposals:
                         </label>
                         <input
                           type="date"
-                          className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="dateOfOpeningFinancialProposals"
                           value={dates.dateOfOpeningFinancialProposals} // Sync with local state
                           onChange={handleDateChange(
@@ -867,12 +860,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Mode Of Submitting Proposals:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="modeOfSubmittingProposals"
                           value={values.modeOfSubmittingProposals}
                           onChange={handleChange}
@@ -887,12 +880,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Tender Website:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="tenderWebsite"
                           value={values.tenderWebsite}
                           onChange={handleChange}
@@ -906,12 +899,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Cost of RPF document:
                         </label>
                         <input
                           type="number"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="costOfRPFDocument"
                           value={values.costOfRPFDocument}
                           onChange={handleChange}
@@ -926,12 +919,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Earnest Money Deposit:
                         </label>
                         <input
                           type="number"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="earnestMoneyDeposit"
                           value={values.earnestMoneyDeposit}
                           onChange={handleChange}
@@ -946,12 +939,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Mode of Payment:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="modeOfPayment"
                           value={values.modeOfPayment}
                           onChange={handleChange}
@@ -965,12 +958,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Amount:
                         </label>
                         <input
                           type="number"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="amount"
                           value={values.amount}
                           onChange={handleChange}
@@ -984,12 +977,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Bank:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="bankName"
                           value={values.bankName}
                           onChange={handleChange}
@@ -1003,12 +996,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Performance Security:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="performanceSecurity"
                           value={values.performanceSecurity}
                           onChange={handleChange}
@@ -1023,12 +1016,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Method of Selection:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="methodOfSelection"
                           value={values.methodOfSelection}
                           onChange={handleChange}
@@ -1043,12 +1036,12 @@ const AddTenders = ({ onClose }) => {
                       </div>
 
                       <div className="flex items-center">
-                        <label className="font-normal text-black text-base w-[350px]">
+                        <label className="font-normal text-black text-base w-24 sm:w-[350px] shrink-0">
                           Objection Charges:
                         </label>
                         <input
                           type="text"
-                          className="w-[300px] h-[60px] text-sm border rounded-[3px] border-gray-300 px-4"
+                          className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[60px] text-sm border rounded-[3px] border-gray-300 px-4"
                           name="objectionCharges"
                           value={values.objectionCharges}
                           onChange={handleChange}
@@ -1072,7 +1065,7 @@ const AddTenders = ({ onClose }) => {
                             <>
                               {values.stockItems.map((item, index) => (
                                 <div key={index} className="py-2">
-                                  <div className="flex">
+                                  <div className="flex flex-wrap">
                                     <div className="flex flex-col space-y-2">
                                       <label className="font-normal text-black text-base">
                                         Stock Name:
@@ -1082,7 +1075,7 @@ const AddTenders = ({ onClose }) => {
                                         value={item.stockName}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
-                                        className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                                        className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                                       >
                                         <option value="">Select</option>
                                         {stockName?.products?.map(
@@ -1112,7 +1105,7 @@ const AddTenders = ({ onClose }) => {
                                         value={item.description}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
-                                        className="w-[400px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                                        className="flex-1 min-w-0 sm:flex-none sm:w-[400px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                                       />
                                       {errors.stockItems?.[index]
                                         ?.description && (
@@ -1133,7 +1126,7 @@ const AddTenders = ({ onClose }) => {
                                         value={item.quantity}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
-                                        className="w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                                        className="flex-1 min-w-0 sm:flex-none sm:w-[200px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                                       />
                                       {errors.stockItems?.[index]?.quantity && (
                                         <div className="text-red-500 text-xs">
@@ -1155,7 +1148,7 @@ const AddTenders = ({ onClose }) => {
                                         value={item.unit}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
-                                        className="w-[150px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                                        className="flex-1 min-w-0 sm:flex-none sm:w-[150px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                                       />
                                     </div>
 
@@ -1169,7 +1162,7 @@ const AddTenders = ({ onClose }) => {
                                         value={item.Rate}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
-                                        className="w-[150px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                                        className="flex-1 min-w-0 sm:flex-none sm:w-[150px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                                       />
                                     </div>
                                   </div>
@@ -1212,7 +1205,7 @@ const AddTenders = ({ onClose }) => {
                           <input
                             type="number"
                             name="projectBidTotal"
-                            className="w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
+                            className="flex-1 min-w-0 sm:flex-none sm:w-[300px] h-[25px] text-sm border rounded-[3px] border-gray-300 px-4"
                             value={values.projectBidTotal}
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -1229,7 +1222,7 @@ const AddTenders = ({ onClose }) => {
                         <h1 className="text-lg font-semibold">
                           Required Documents
                         </h1>
-                        <div className="flex pt-6 justify-between pr-16">
+                        <div className="flex flex-wrap gap-3 pt-6 justify-between pr-0 sm:pr-16">
                           <div className="flex flex-col">
                             <label className="text-lg ">Tender Copy :</label>
                             <input
@@ -1283,7 +1276,7 @@ const AddTenders = ({ onClose }) => {
                             </p>
                           </div>
                         </div>
-                        <div className="flex pt-6 justify-between pr-16">
+                        <div className="flex flex-wrap gap-3 pt-6 justify-between pr-0 sm:pr-16">
                           <div className="flex flex-col">
                             <label className="text-lg ">EMD Copy :</label>
                             <input
@@ -1333,7 +1326,7 @@ const AddTenders = ({ onClose }) => {
                             </p>
                           </div>
                         </div>
-                        <div className="flex pt-6 justify-between pr-16">
+                        <div className="flex flex-wrap gap-3 pt-6 justify-between pr-0 sm:pr-16">
                           <div className="flex flex-col">
                             <label className="text-lg ">
                               Performance Guarantee :
@@ -1395,7 +1388,7 @@ const AddTenders = ({ onClose }) => {
                           <input
                             type="text"
                             name="authorizedManager"
-                            className="w-[350px] h-[20px] text-sm border rounded-[3px] border-gray-300 px-4"
+                            className="w-24 sm:w-[350px] shrink-0 h-[20px] text-sm border rounded-[3px] border-gray-300 px-4"
                             value={values.authorizedManager}
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -1414,7 +1407,7 @@ const AddTenders = ({ onClose }) => {
                           <input
                             type="text"
                             name="authorizedPerson"
-                            className="w-[350px] h-[20px] text-sm border rounded-[3px] border-gray-300 px-4"
+                            className="w-24 sm:w-[350px] shrink-0 h-[20px] text-sm border rounded-[3px] border-gray-300 px-4"
                             value={values.authorizedPerson}
                             onChange={handleChange}
                             onBlur={handleBlur}

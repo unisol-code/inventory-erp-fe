@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Formik, Form, Field } from "formik";
 import PASTEL from "../../assets/images/newWarehouse-pastel.png";
 import { IoMdClose } from "react-icons/io";
@@ -6,37 +6,24 @@ import { FaEdit } from "react-icons/fa";
 import { MdOutlineFileDownload } from "react-icons/md";
 import { useTender } from "../../hooks/tender/useTender";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const TendorsViewDetails = ({ onClose, id }) => {
   const [isEditing, setIsEditing] = useState(false);
   const navigate = useNavigate();
 
-  const { fetchTenderById, tenderById, updateTender, editTender } = useTender();
-  console.log("idd ", id);
+  const { fetchTenderById, tenderById, updateTender } = useTender();
 
   useEffect(() => {
     fetchTenderById(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   const handleFormSubmit = (values) => {
-    console.log("🚀 Submission Values FULL:", JSON.stringify(values, null, 2));
-    console.log("🔍 Tender ID from Data:", values.tenderID);
-    console.log(
-      "🔍 Original Tender Data:",
-      JSON.stringify(tenderById?.data, null, 2)
-    );
 
-    console.log("Comparing IDs:", {
-      valuesID: values.tenderID,
-      originalID: tenderById?.data?.tenderID,
-    });
 
     updateTender(id, values)
       .then((response) => {
-        console.log(
-          "✅ Update Full Response:",
-          JSON.stringify(response, null, 2)
-        );
         if (response?.success) {
           setIsEditing(false);
           onClose && onClose();

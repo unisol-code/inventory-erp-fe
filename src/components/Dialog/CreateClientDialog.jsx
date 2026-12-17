@@ -9,13 +9,13 @@ const CreateClientDialog = ({
   stockName,
   manufacturerName,
 }) => {
-  const [filePreview, setFilePreview] = useState({});
+  const [, setFilePreview] = useState({});
   const { CreateNewClient, getNewSrNumber, newSrNo } = useClientManagement();
 
   useEffect(() => {
     getNewSrNumber();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
-  console.log("newSrNo :", newSrNo);
 
   const validationSchema = Yup.object().shape({
     srNo: Yup.string().required("SrNo is required"),
@@ -68,7 +68,6 @@ const CreateClientDialog = ({
     validationSchema: validationSchema,
     onSubmit: (values) => {
       try {
-        console.log("form values : ", values);
         const formData = new FormData();
 
         /* Object.keys(values).forEach((key) => {
@@ -103,28 +102,16 @@ const CreateClientDialog = ({
           values.technicalSpecification
         );
 
-        for (let [key, value] of formData.entries()) {
-          console.log(`Key: ${key},value:${value}`);
-        }
-
         CreateNewClient(formData);
         onClose();
-        console.log(formData);
       } catch (error) {
         console.error("Error during sign-in:", error);
       }
     },
   });
 
-  console.log("formik.values", formik.values);
   const handleDocUploadChange = (event) => {
-    console.log("event.target.name :", event.target.name);
-    console.log("event.target.value :", event.target.value);
-    //formik.setFieldValue("document", file);
-    const fieldName = event.target.name;
-
     const file = event.currentTarget.files[0];
-    console.log("file :", file);
     if (file) {
       formik.setFieldValue(event.target.name, event.currentTarget.files[0]);
     }
@@ -132,7 +119,6 @@ const CreateClientDialog = ({
       ...prevfiles,
       [event.target.name]: URL.createObjectURL(file).toString(),
     }));
-    console.log("filePreview", filePreview);
   };
 
   return (

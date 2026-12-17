@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import "./App.css";
 import InventoryDashboard from "./pages/modules/dashboard/InventoryDashboard";
 import SuperAdminLayout from "./components/layouts/SuperAdminLayout";
 import Login from "./pages/auth/Login";
@@ -120,7 +119,7 @@ function App() {
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
               >
-                <WarehouseManagement />0
+                <WarehouseManagement />
               </SuperAdminLayout>
             }
           />

@@ -125,7 +125,6 @@ const AddNewProductDialog = ({ onClose }) => {
     fetchProposedCompany,
     fetchAMCCMCList,
     srNoProduct,
-    addProduct,
     productTypes,
     modelName,
     AMCCMCList,
@@ -145,6 +144,7 @@ const AddNewProductDialog = ({ onClose }) => {
     fetchAMCCMCList();
     fetchApplicableGst();
     fetchAllWareHouses();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
   }, []);
 
   const formik = useFormik({
@@ -205,25 +205,17 @@ const AddNewProductDialog = ({ onClose }) => {
           }
         });
 
-        console.log("FormData Entries:");
-        for (let [key, value] of formData.entries()) {
-          console.log(`${key}:`, value);
-        }
-
         // Send FormData via API call
         await createProduct(formData);
       } catch (error) {
         console.error("Error submitting form:", error);
       }
-      // console.log("values", values);
+      //
       // await createProduct(values);
     },
   });
-  console.log("formik.values", formik.values);
-  console.log("formik.error", formik.errors);
 
   const handleModelChange = (event) => {
-    console.log("event.target.name :", event.target.name);
     const selectedValue = event.target.value;
     const selectedObject = modelName?.data?.find(
       (model) => model.modelNo === selectedValue
@@ -236,7 +228,6 @@ const AddNewProductDialog = ({ onClose }) => {
 
   const handleDocUploadChange = (event) => {
     const file = event.currentTarget.files[0];
-    console.log("file :", file);
     if (file) {
       formik.setFieldValue(event.target.name, event.currentTarget.files[0]);
     }
@@ -244,7 +235,6 @@ const AddNewProductDialog = ({ onClose }) => {
       ...prevfiles,
       [event.target.name]: URL.createObjectURL(file).toString(),
     }));
-    console.log("filePreview", filePreview);
   };
 
   const calculateAfterTaxAmount = () => {
@@ -333,28 +323,28 @@ const AddNewProductDialog = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed h-full w-screen inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 ">
-      <div className=" bg-white rounded-2xl shadow-md w-[1000px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-2xl shadow-md w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
         <div
-          className="w-full flex rounded-t-2xl items-center justify-between h-[60px]"
+          className="w-full shrink-0 flex rounded-t-2xl items-center justify-between h-[60px] px-4 sm:px-6"
           style={{
             backgroundImage: `url(${cardimg})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
         >
-          <h1 className="text-[#000000] ml-10 text-opacity-22 text-2xl font-semibold">
+          <h1 className="text-[#000000] text-lg sm:text-2xl font-semibold">
             Add New Product
           </h1>
 
-          <button onClick={onClose}>
-            <IoMdClose size={32} className="cursor-pointer mr-8" />
+          <button onClick={onClose} aria-label="Close dialog" className="shrink-0 p-1">
+            <IoMdClose size={28} className="cursor-pointer" />
           </button>
         </div>
 
-        <div className="h-[500px] overflow-y-scroll scrollbar-hide bg-white shadow-lg rounded-lg p-8 mx-auto">
+        <div className="flex-1 overflow-y-auto bg-white p-4 sm:p-8">
           <form onSubmit={formik.handleSubmit}>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="col-span-1 flex justify-between items-center w-full">
                 <label htmlFor="">Sr No. : </label>{" "}
                 <input
@@ -588,8 +578,8 @@ const AddNewProductDialog = ({ onClose }) => {
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4 py-4">
-              <div className="col-span-1 grid grid-cols-2 justify-center ">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
+              <div className="col-span-1 grid grid-cols-1 sm:grid-cols-2 justify-center ">
                 <div className="col-span-1 flex flex-col items-center w-full">
                   <label htmlFor="startDate">Start Date</label>
                   <input
@@ -633,7 +623,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
               <div className="col-span-3 flex flex-col items-start w-full">
                 <label htmlFor="">Product Description :</label>{" "}
                 <textarea
@@ -675,7 +665,7 @@ const AddNewProductDialog = ({ onClose }) => {
               <label htmlFor="" className="text-[19px] py-6">
                 Product & Pricing :
               </label>
-              <div className="grid grid-cols-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3">
                 <div className="col-span-1 flex flex-col items-start w-full gap-[4px]">
                   <label htmlFor="">Quantity :</label>
                   <input
@@ -756,7 +746,7 @@ const AddNewProductDialog = ({ onClose }) => {
               <label htmlFor="" className="text-[19px] py-6">
                 Documentation :
               </label>
-              <div className="grid grid-cols-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4">
                 <div className="col-span-1 flex flex-col items-start w-full h-full gap-3">
                   <label htmlFor="">Product Brochure : </label>{" "}
                   <div className="w-full h-full flex flex-col justify-center gap-3">
@@ -900,7 +890,7 @@ const AddNewProductDialog = ({ onClose }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-4 py-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 py-3">
               <div className="col-span-3 flex flex-col items-start w-full gap-4">
                 <label htmlFor="" className="text-[19px]">
                   Technical Specification :
@@ -936,7 +926,7 @@ const AddNewProductDialog = ({ onClose }) => {
               </div>
             </div>
             <div className="flex-col px-4 gap-4 py-2">
-              <div className="grid grid-cols-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3">
                 <div className="col-span-1 flex flex-col items-start w-full  gap-[4px]">
                   <label htmlFor="">Dimension :</label>{" "}
                   <input
@@ -972,7 +962,7 @@ const AddNewProductDialog = ({ onClose }) => {
 
             <div className="flex flex-col w-full gap-4">
               <label htmlFor="">Cost Estimation</label>
-              <div className="w-full grid grid-cols-4 border rounded-xl">
+              <div className="w-full grid grid-cols-2 sm:grid-cols-4 border rounded-xl">
                 <div className="col-span-1 flex flex-col items-center border-r-2">
                   <div className="h-[50px flex justify-between]">
                     <h3 className="pt-2 py-4">Quantity</h3>
@@ -993,7 +983,7 @@ const AddNewProductDialog = ({ onClose }) => {
                 <div className="col-span-1 flex flex-col items-center border-r-2">
                   <div className="h-[50px] w-full flex flex-col items-center">
                     <h3 className="pt-2">Aplicable Taxes</h3>
-                    <div className="w-full grid grid-cols-2">
+                    <div className="w-full grid grid-cols-1 sm:grid-cols-2">
                       <p className="col-span-1 flex justify-center items-center w-full">
                         Rate %
                       </p>
@@ -1002,7 +992,7 @@ const AddNewProductDialog = ({ onClose }) => {
                       </p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 w-full">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 w-full">
                     <div className="h-[100px] col-span-1 flex justify-center items-center">
                       <input
                         type="number"
@@ -1030,7 +1020,7 @@ const AddNewProductDialog = ({ onClose }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 py-[30px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 py-[30px]">
               <div className="flex flex-col">
                 <div className="py-3">
                   <h2 className="font-bold text-[18px]">Approved By</h2>
@@ -1079,7 +1069,7 @@ const AddNewProductDialog = ({ onClose }) => {
               </div>
             </div>
 
-            <div className="w-full flex justify-end items-center gap-4 py-4 px-[100px]">
+            <div className="w-full flex justify-end items-center gap-4 py-4 px-0 sm:px-[100px]">
               <button
                 type="submit"
                 className="border border-white text-white bg-[#56AAC5]  px-4 py-2 rounded-md shadow-md hover w-[120px] hover:bg-[#36a4c9]"

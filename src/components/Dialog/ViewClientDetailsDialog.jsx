@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useFormik } from "formik";
-import * as Yup from "yup";
 import useClientManagement from "../../hooks/clientManagement/useClientManagement";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf";
 
@@ -8,41 +7,13 @@ const ViewClientDetailsDialog = ({
   onClose,
   data,
   applicableGst,
-  mouValidity,
   stockName,
   manufacturerName,
 }) => {
-  const [filePreview, setFilePreview] = useState({});
+  const [, setFilePreview] = useState({});
   const { UpdateClientDetailsById } = useClientManagement();
   const [isEditing, setIsEditing] = useState(false);
-  const [text, setText] = useState("");
-
-  const validationSchema = Yup.object().shape({
-    srNo: Yup.string().required("SrNo is required"),
-    date: Yup.string().required("Date is required"),
-    dealerName: Yup.date().required("DealerName is required"),
-    manufacturerName: Yup.date().required("ManufacturerName is required"),
-    productName: Yup.string().required("ProductName is required"),
-    productCode: Yup.string().required("ProductCode is required"),
-    description: Yup.string().required("Description is required"),
-    hsnCode: Yup.string().required("hSN Code is required"),
-    companyPrice: Yup.string().required("Company Price is required"),
-    applicableGst: Yup.string().required("Applicable Gst is required"),
-    buyingPrice: Yup.string().required("Buying Price is required"),
-    sellingPrice: Yup.date().required("Selling Price is required"),
-    mouValidity: Yup.date().required("MOU Validity is required"),
-    teritaryAuthFile: Yup.string().required("TeritaryAuthFile is required"),
-    pptFile: Yup.string().required("PptFile is required"),
-    coverLetterFile: Yup.string().required("Cover Letter is required"),
-    productCertificate: Yup.string().required(
-      "Product Certificate is required"
-    ),
-    isoCertificate: Yup.string().required("ISO Certificate is required"),
-    brochureFile: Yup.string().required("Brochure is required"),
-    technicalSpecification: Yup.string().required(
-      "TechnicalSpecification is required"
-    ),
-  });
+  const [, setText] = useState("");
 
   const formik = useFormik({
     initialValues: {
@@ -72,7 +43,6 @@ const ViewClientDetailsDialog = ({
 
     onSubmit: (values) => {
       try {
-        console.log("form values : ", formik.values);
         UpdateClientDetailsById(data?.client?._id, values);
         onClose();
       } catch (error) {
@@ -82,8 +52,6 @@ const ViewClientDetailsDialog = ({
   });
 
   const handleDocUploadChange = (event) => {
-    console.log("event.target.name :", event.target.name);
-    console.log("event.target.name :", event.target.value);
     const file = event.currentTarget.files[0];
 
     formik.setFieldValue(event.target.name, event.currentTarget.files[0]);
@@ -91,17 +59,14 @@ const ViewClientDetailsDialog = ({
       ...prevfiles,
       [event.target.name]: URL.createObjectURL(file).toString(),
     }));
-    console.log("filePreview", filePreview);
   };
 
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
-    console.log("file : ", file);
 
     if (file) {
       const fileExtension = file.name.split(".").pop().toLowerCase();
       if (fileExtension === "pdf") {
-        console.log("file reading");
         const reader = new FileReader();
 
         reader.onload = async () => {
@@ -119,7 +84,6 @@ const ViewClientDetailsDialog = ({
             pdfText += pageText + "\n";
           }
           setText(pdfText);
-          console.log("text :", text);
           formik.setFieldValue("technicalSpecification", pdfText);
         };
 
@@ -243,7 +207,6 @@ const ViewClientDetailsDialog = ({
                   <option value="" disabled>
                     Product Name{" "}
                   </option>
-                  // Add options here
                   {stockName?.products?.map((product, index) => (
                     <option key={index} value={product}>
                       {product}

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Edit, Box, User, ArrowRight, Package, Truck, X } from "lucide-react";
+import { useState } from "react";
+import { Edit, X } from "lucide-react";
 import { IoMdClose } from "react-icons/io";
 
 import tracking from "../../assets/images/tracking.png";
@@ -14,7 +14,7 @@ import vectorImg_5 from "../../assets/images/Vector5.png";
 const InventoryTrackingDialog = ({ open, onOpenChange }) => {
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [currentStatus, setCurrentStatus] = useState(4); // 1 to 5 for tracking progress
+  const [currentStatus] = useState(4); // 1 to 5 for tracking progress
 
   const trackingSteps = [
     { icon: vectorImg_1, label: "Order Placement", step: 1 },
