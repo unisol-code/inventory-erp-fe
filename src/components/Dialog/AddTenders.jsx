@@ -5,7 +5,7 @@ import * as Yup from "yup";
 import PASTEL from "../../assets/images/newWarehouse-pastel.png";
 import { IoMdClose } from "react-icons/io";
 import { useTender } from "../../hooks/tender/useTender";
-import useProductManagement from "../../hooks/product/useProductManagement";
+import useProductManagement from "../../hooks/inventory/StockItem/useProductManagement";
 
 const validationSchema = Yup.object().shape({
   tenderID: Yup.string().required("Tender ID is required"),

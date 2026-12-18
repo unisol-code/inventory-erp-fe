@@ -1,7 +1,7 @@
 import { useRecoilState } from "recoil";
 import { useState } from "react";
-import useFetch from "../useFetch";
-import conf from "../../config/index";
+import useFetch from "../../useFetch";
+import conf from "../../../config/index";
 import { toast } from "react-toastify";
 import {
   allProductsNoAtom,
@@ -10,7 +10,7 @@ import {
   purchaseOrderByIdAtom,
   purchaseOrderTermsAtom,
   updatePurchaseOrderDetailsAtom,
-} from "../../state/product/purchaseManagementState";
+} from "../../../state/product/purchaseManagementState";
 
 const usePurchase = () => {
   const [fetchData] = useFetch();

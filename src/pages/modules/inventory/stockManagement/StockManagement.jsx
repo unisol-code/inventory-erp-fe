@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Eye, Search } from "lucide-react";
 import AddNewProductDialog from "../../../../components/Dialog/AddNewProductDialog";
 import ProductDetails from "../../../../components/Dialog/ProductDetails";
 import Pagination from "../../../../components/common/Pagination";
 import Button from "../../../../components/common/Button";
 import BreadCrumb from "../../../../components/common/BreadCrumb";
-import useProductManagement from "../../../../hooks/product/useProductManagement";
+import useProductManagement from "../../../../hooks/inventory/StockItem/useProductManagement";
 import { useTheme } from "../../../../hooks/theme/useTheme";
 import { debounce } from "lodash";
 
-const ProductManagement = () => {
+const StockManagement = () => {
   const { theme } = useTheme();
   const [selectedId, setSelectedId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -17,6 +18,7 @@ const ProductManagement = () => {
   const [viewDetail, setViewDetails] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
+  const navigate = useNavigate();
 
   const {
     loading,
@@ -96,17 +98,23 @@ const ProductManagement = () => {
 
   return (
     <div className="w-full flex flex-col gap-3">
-      <BreadCrumb paths={[{ label: "Product Management" }]} />
+      <BreadCrumb paths={[{ label: "Stock Management" }]} />
 
       <div
         className="rounded-2xl border shadow-sm p-4 sm:px-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         style={cardStyle}
       >
         <h1 className="font-bold text-xl sm:text-2xl" style={{ color: theme?.pageTitle || "#17365D" }}>
-          Product Management
+          Stock Management
         </h1>
+         <Button
+          label="Unit Of Measurement"
+          icon="pi pi-plus"
+          variant="primary"
+        onClick={() => navigate("/inventory/unit-of-measurement")}
+        />
         <Button
-          label="Add Product"
+          label="Add Stock Item"
           icon="pi pi-plus"
           variant="primary"
           onClick={() => setIsAddDialogOpen(true)}
@@ -122,7 +130,7 @@ const ProductManagement = () => {
             style={{ borderColor: theme?.cardBorder || "#E5EAF0" }}
           >
             <h2 className="font-semibold text-sm" style={{ color: theme?.headingColor || "#17365D" }}>
-              Product Details
+              Stock Details
             </h2>
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex justify-between items-center gap-2">
@@ -308,4 +316,4 @@ const ProductManagement = () => {
   );
 };
 
-export default ProductManagement;
+export default StockManagement;

@@ -5,7 +5,7 @@ import { Edit } from "lucide-react";
 import { useFormik } from "formik";
 import PASTEL from "../../assets/images/newWarehouse-pastel.png";
 import * as Yup from "yup";
-import useProductManagement from "../../hooks/product/useProductManagement";
+import useProductManagement from "../../hooks/inventory/StockItem/useProductManagement";
 import { toast } from "react-toastify";
 import conf from "../../config/index";
 import useClientManagement from "../../hooks/clientManagement/useClientManagement";

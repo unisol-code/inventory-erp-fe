@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { IoMdClose, IoMdAdd } from "react-icons/io";
-import usePurchase from "../../hooks/product/usePurchaseManagement";
+import usePurchase from "../../hooks/inventory/StockItem/usePurchaseManagement";
 import cardimg from "../../assets/images/cardimg.png";
 
 const AddNewProductDialog = ({ onClose }) => {

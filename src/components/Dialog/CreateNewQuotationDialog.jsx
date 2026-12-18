@@ -6,7 +6,7 @@ import cardimg from "../../assets/images/cardimg.png";
 import { useEffect, useState } from "react";
 import useLocation from "../../hooks/location/useLocation";
 import { useQuotation } from "../../hooks/inventory/useQuotation";
-import usePurchase from "../../hooks/product/usePurchaseManagement";
+import usePurchase from "../../hooks/inventory/StockItem/usePurchaseManagement";
 
 const validationSchema = Yup.object({
   // Quotation Details
@@ -547,7 +547,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       type="text"
                       name="companyName"
                       value={formik.values.from.companyName}
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                       disabled
                     />
                   </div>
@@ -557,7 +557,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       type="text"
                       name="companyAddress"
                       value={formik.values.from.companyAddress}
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                       disabled
                     />
                   </div>
@@ -567,7 +567,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                     <input
                       name="companyCountry"
                       value={formik.values.from.companyCountry}
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                       disabled
                     />
                   </div>
@@ -578,7 +578,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       type="text"
                       name="companyState"
                       value={formik.values.from.companyState}
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                       disabled
                     />
                   </div>
@@ -589,7 +589,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       type="text"
                       name="companyCity"
                       value={formik.values.from.companyCity}
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                       disabled
                     />
                   </div>
@@ -601,7 +601,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       name="companyZipcode"
                       value={formik.values.from.companyZipcode}
                       disabled
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -610,7 +610,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       type="email"
                       name="companyEmail"
                       value={formik.values.from.companyEmail}
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                       disabled
                     />
                   </div>
@@ -620,7 +620,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       type="text"
                       name="companyMobile"
                       value={formik.values.from.companyMobile}
-                      className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                      className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                       disabled
                     />
                   </div>
@@ -662,7 +662,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       <input
                         type="text"
                         name="to.customerAddress"
-                        className="w-full min-w-0 flex-1 border p-2 h-8 w-full max-w-[325px] min-w-0"
+                        className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                         value={formik.values.to.customerAddress}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -756,7 +756,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       <input
                         type="number"
                         name="to.customerZipcode"
-                        className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                        className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                         value={formik.values.to?.customerZipcode}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -774,7 +774,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       <input
                         type="email"
                         name="to.customerEmail"
-                        className="w-full min-w-0 flex-1 border p-2 h-8 w-full max-w-[325px] min-w-0"
+                        className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                         value={formik.values.to?.customerEmail}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -792,7 +792,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                       <input
                         type="number"
                         name="to.customerMobile"
-                        className="w-full min-w-0 flex-1 border p-2 h-8 w-full max-w-[325px] min-w-0"
+                        className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                         value={formik.values.to?.customerMobile}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -846,7 +846,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                   <input
                     type="number"
                     name="bankDetails.accountName"
-                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                    className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                     value={bankDetails?.accountNumber}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -860,7 +860,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                   <input
                     type="text"
                     name="bankDetails.accountType"
-                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                    className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                     value={bankDetails?.accountType}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -874,7 +874,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                   <input
                     type="text"
                     name="bankDetails.ifscCode"
-                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                    className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                     value={bankDetails?.ifscCode}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -888,7 +888,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                   <input
                     type="text"
                     name="bankDetails.branchName"
-                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                    className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                     value={bankDetails?.branchName}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}
@@ -902,7 +902,7 @@ const CreateNewQuotationDialog = ({ onClose }) => {
                   <input
                     type="text"
                     name="bankDetails.address"
-                    className="w-full min-w-0 flex-1 border p-2 w-full max-w-[325px] min-w-0 h-8"
+                    className="w-full min-w-0 flex-1 border p-2 h-8 max-w-[325px]"
                     value={bankDetails?.address}
                     onChange={handleBankChange}
                     onBlur={formik.handleBlur}

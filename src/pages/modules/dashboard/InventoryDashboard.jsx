@@ -15,7 +15,7 @@ import recentOrdersLogo from "../../../assets/icons/recent orders.png";
 import replenishmentActionsLogo from "../../../assets/icons/replenishment actions.jpg";
 import useDashboard from "../../../hooks/dashboard/useDashboard";
 import { useTheme } from "../../../hooks/theme/useTheme";
-import useProductManagement from "../../../hooks/product/useProductManagement";
+import useProductManagement from "../../../hooks/inventory/StockItem/useProductManagement";
 
 const EMPTY_FILTERS = { fromDate: "", toDate: "" };
 

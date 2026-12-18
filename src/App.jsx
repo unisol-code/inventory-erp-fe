@@ -6,7 +6,7 @@ import Login from "./pages/auth/Login";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AllInventory from "./pages/modules/inventory/allInventory/AllInventory";
 import WarehouseManagement from "./pages/modules/warehouseManagement/WarehouseManagement";
-import ProductManagement from "./pages/modules/product/productManagement/ProductManagement";
+import ProductManagement from "./pages/modules/inventory/stockManagement/StockManagement";
 import Replenishment from "./pages/modules/replenishment/Replenishment";
 import VendorManagement from "./pages/modules/vendorManagement/VendorManagement";
 import ClientManagement from "./pages/modules/clientManagement/ClientManagement";
@@ -15,14 +15,16 @@ import InventoryTracking from "./pages/modules/inventory/inventoryTracking/Inven
 import Quotation from "./pages/modules/inventory/quotation/Quotation";
 import ViewDetailsQuotation from "./pages/modules/inventory/quotation/ViewDetailsQuotation";
 import Proposals from "./pages/modules/inventory/proposals/Proposals";
-import PurchaseOrder from "./pages/modules/product/purchaseOrder/PurchaseOrder";
-import ViewDetailsPurchase from "./pages/modules/product/purchaseOrder/ViewDetailsPurchase";
+import PurchaseOrder from "./pages/modules/inventory/purchaseOrder/PurchaseOrder";
+import ViewDetailsPurchase from "./pages/modules/inventory/purchaseOrder/ViewDetailsPurchase";
 import Reports from "./pages/modules/reports/Reports";
 import SellsReports from "./pages/modules/reports/SellsReports";
 import ConfirmPassword from "./pages/auth/confirmPassword/confirmPassword";
 import VerifyOtp from "./pages/auth/verifyOtp/verifyOtp";
 import TenderDocuments from "./pages/modules/tenderManagement/TenderDocuments";
 import ResetPassword from "./pages/auth/resetPassword/resetPassword";
+import { StockGroup } from "./pages/modules/inventory/stockGroup/StockGroup";
+import UnitsOfMeasurment from "./pages/modules/inventory/stockManagement/UnitsOfMeasurment";
 
 function App() {
   const [activeTab, setActiveTab] = useState("/inventory-dashboard");
@@ -108,6 +110,28 @@ function App() {
                 setActiveTab={setActiveTab}
               >
                 <Proposals />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/stock-group"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <StockGroup />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/unit-of-measurement"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <UnitsOfMeasurment/>
               </SuperAdminLayout>
             }
           />

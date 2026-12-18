@@ -5,7 +5,7 @@ import Pagination from "../../../../components/common/Pagination";
 import Table from "../../../../components/common/Table";
 import BreadCrumb from "../../../../components/common/BreadCrumb";
 import InventoryDialog from "../../../../components/Dialog/InventoryDialog";
-import useProductManagement from "../../../../hooks/product/useProductManagement";
+import useProductManagement from "../../../../hooks/inventory/StockItem/useProductManagement";
 import { useFormik } from "formik";
 import useAllInventory from "../../../../hooks/inventory/useAllInventory";
 import { useTheme } from "../../../../hooks/theme/useTheme";

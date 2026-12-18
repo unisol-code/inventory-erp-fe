@@ -2,7 +2,7 @@ import { useFormik } from "formik";
 import { IoMdClose } from "react-icons/io";
 import * as Yup from "yup";
 import { useEffect, useState } from "react";
-import useProductManagement from "../../hooks/product/useProductManagement";
+import useProductManagement from "../../hooks/inventory/StockItem/useProductManagement";
 import useTender from "../../hooks/tender/useTender";
 import useClientManagement from "../../hooks/clientManagement/useClientManagement";
 import useWarehouseManagement from "../../hooks/warehouseManagement/useWarehouseManagement";

@@ -16,7 +16,7 @@ import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-import useProductManagement from "../../hooks/product/useProductManagement";
+import useProductManagement from "../../hooks/inventory/StockItem/useProductManagement";
 
 const columns = [
   // { id: "brandName", label: "Brand Logo" },

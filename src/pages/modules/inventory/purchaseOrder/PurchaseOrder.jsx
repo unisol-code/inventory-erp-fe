@@ -2,7 +2,7 @@ import { Filter, Search, CirclePlus, ArrowUpDown, Eye } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import AddNewPurchaseDialog from "../../../../components/Dialog/AddNewPurchaseDialog";
 import { useState } from "react";
-import usePurchase from "../../../../hooks/product/usePurchaseManagement";
+import usePurchase from "../../../../hooks/inventory/StockItem/usePurchaseManagement";
 import { useNavigate } from "react-router-dom";
 import { debounce } from "lodash";
 

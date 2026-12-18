@@ -1,7 +1,7 @@
 import { useRecoilState } from "recoil";
 import { useState } from "react";
-import useFetch from "../useFetch";
-import conf from "../../config/index";
+import useFetch from "../../useFetch";
+import conf from "../../../config/index";
 import { toast } from "react-toastify";
 import {
   getSrNoForProductAtom,
@@ -16,7 +16,7 @@ import {
   proposedCompanyAtom,
   AMCCMCListAtom,
   updateProductDetails,
-} from "../../state/product/productMangementState";
+} from "../../../state/product/productMangementState";
 
 const useProductManagement = () => {
   const [fetchData] = useFetch();

@@ -4,7 +4,7 @@ import { IoMdClose } from "react-icons/io";
 import useVendor from "../../hooks/vendor/useVendor";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import useProductManagement from "../../hooks/product/useProductManagement";
+import useProductManagement from "../../hooks/inventory/StockItem/useProductManagement";
 import { useTender } from "../../hooks/tender/useTender";
 
 const inputClass =

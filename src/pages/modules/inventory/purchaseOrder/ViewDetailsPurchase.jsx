@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useRecoilValue, useSetRecoilState } from "recoil";
 import { purchaseOrderByIdAtom } from "../../../../state/product/purchaseManagementState";
-import usePurchase from "../../../../hooks/product/usePurchaseManagement";
+import usePurchase from "../../../../hooks/inventory/StockItem/usePurchaseManagement";
 import UnisolServiceImg from "../../../../assets/images/unisolservices.png";
 import { Download, SquarePen } from "lucide-react";
 import { useNavigate } from "react-router-dom";
