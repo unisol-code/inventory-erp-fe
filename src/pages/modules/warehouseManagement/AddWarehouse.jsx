@@ -1,0 +1,504 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import * as Yup from "yup";
+import { Formik, Form, Field, FieldArray } from "formik";
+import { IoMdArrowBack } from "react-icons/io";
+import BreadCrumb from "../../../components/common/BreadCrumb";
+import useWarehouseManagement from "../../../hooks/warehouseManagement/useWarehouseManagement";
+import { useTheme } from "../../../hooks/theme/useTheme";
+
+const validationSchema = Yup.object().shape({
+  warehouseID: Yup.string().required("Warehouse ID is required"),
+  warehouseName: Yup.string().required("Warehouse Name is required"),
+  contactPerson1Name: Yup.string().required(
+    "Contact Person 1 Name is required"
+  ),
+  contactNumber: Yup.string()
+    .required("Contact Number is required")
+    .matches(/^[0-9]{10}$/, "Contact Number must be exactly 10 digits"),
+  alternateNumber: Yup.string()
+    .matches(/^[0-9]{10}$/, "Alternate Number must be exactly 10 digits")
+    .nullable()
+    .test(
+      "not-same-as-contact",
+      "Alternate number cannot be the same as Contact number",
+      function (value) {
+        return value !== this.parent.contactNumber;
+      }
+    ),
+  location: Yup.string().required("Location is required"),
+  contactPerson2Name: Yup.string().nullable(),
+  officialEmail: Yup.string()
+    .email("Invalid email address")
+    .required("Official Email is required"),
+  personalEmail: Yup.string()
+    .email("Invalid email address")
+    .nullable()
+    .test(
+      "not-same-as-official",
+      "Personal Email cannot be the same as Official Email",
+      function (value) {
+        return value !== this.parent.officialEmail;
+      }
+    ),
+  postalAddress: Yup.string().nullable(),
+  type: Yup.string().required("Warehouse Type is required"),
+  pincode: Yup.string()
+    .required("Pincode is required")
+    .matches(/^[0-9]{6}$/, "Pincode must be exactly 6 digits"),
+  storedMaterials: Yup.array()
+    .of(
+      Yup.object().shape({
+        storedMaterialName: Yup.string().required("Material Name is required"),
+        quantity: Yup.number()
+          .required("Quantity is required")
+          .positive("Quantity must be a positive number")
+          .integer("Quantity must be an integer"),
+      })
+    )
+    .min(1, "At least one stored material is required"),
+});
+
+const AddWarehouse = () => {
+  const { theme } = useTheme();
+  const navigate = useNavigate();
+
+  const {
+    fetchNewIdNumber,
+    idNumber,
+    createWareHouse,
+    fetchWarehouseTypes,
+    warehouseType,
+  } = useWarehouseManagement();
+
+  useEffect(() => {
+    fetchNewIdNumber();
+    fetchWarehouseTypes();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch callbacks are recreated on every render; adding them would loop
+  }, []);
+
+  const initialValues = {
+    warehouseID: idNumber?.ID,
+    warehouseName: "",
+    contactPerson1Name: "",
+    contactPerson2Name: "",
+    contactNumber: "",
+    officialEmail: "",
+    alternateNumber: "",
+    personalEmail: "",
+    location: "",
+    postalAddress: "",
+    pincode: "",
+    type: "",
+    storedMaterials: [
+      {
+        storedMaterialName: "",
+        quantity: "",
+      },
+    ],
+  };
+
+  const handleCancel = () => {
+    navigate("/warehouse-management");
+  };
+
+  const goBack = () => {
+    navigate("/warehouse-management");
+  };
+
+  return (
+    <div className="w-full">
+      <BreadCrumb paths={[
+        { label: "Warehouse Management", url: "/warehouse-management" },
+        { label: "New Warehouse" },
+      ]} />
+
+      <div
+        className="bg-white shadow-lg rounded-xl p-4 sm:p-6"
+        style={{ backgroundColor: theme?.cardBg || "#FFFFFF" }}
+      >
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <button
+              type="button"
+              onClick={goBack}
+              className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+            >
+              <IoMdArrowBack size={18} /> Back to Warehouse List
+            </button>
+            <h1
+              className="text-xl sm:text-2xl font-bold mt-2"
+              style={{ color: theme?.pageTitle || "#17365D" }}
+            >
+              New Warehouse
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+        </div>
+
+        <Formik
+          initialValues={initialValues}
+          validationSchema={validationSchema}
+          onSubmit={(values) => {
+            createWareHouse(values);
+          }}
+        >
+          {({ values, errors, touched, handleChange, handleBlur }) => (
+            <Form>
+              <div className="max-h-[600px] overflow-y-auto scrollbar-hide bg-white shadow-lg rounded-lg p-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 pl-4">
+                  <div className="flex flex-col gap-y-6">
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Warehouse ID:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="warehouseId"
+                        value={values.warehouseID}
+                        disabled
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Warehouse Name:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="warehouseName"
+                        value={values.warehouseName}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.title && touched.title && (
+                        <div className="text-red-500 text-xs">
+                          {errors.title}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Contact Person 1:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="contactPerson1Name"
+                        value={values.contactPerson1Name}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.contactPerson1Name &&
+                        touched.contactPerson1Name && (
+                          <div className="text-red-500 text-xs">
+                            {errors.contactPerson1Name}
+                          </div>
+                        )}
+                    </div>
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Contact Number:
+                      </label>
+                      <input
+                        type="text"
+                        maxLength="10"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="contactNumber"
+                        value={values.contactNumber}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (/^\d{0,10}$/.test(value)) handleChange(e);
+                        }}
+                        onBlur={handleBlur}
+                      />
+                      {errors.contactNumber && touched.contactNumber && (
+                        <div className="text-red-500 text-xs">
+                          {errors.contactNumber}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Alternate Number:
+                      </label>
+                      <input
+                        type="text"
+                        maxLength="10"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="alternateNumber"
+                        value={values.alternateNumber}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (/^\d{0,10}$/.test(value)) handleChange(e);
+                        }}
+                        onBlur={handleBlur}
+                      />
+                      {errors.alternateNumber && touched.alternateNumber && (
+                        <div className="text-red-500 text-xs">
+                          {errors.alternateNumber}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Location:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="location"
+                        value={values.location}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.location && touched.location && (
+                        <div className="text-red-500 text-xs">
+                          {errors.location}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-y-6">
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Contact Person 2:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="contactPerson2Name"
+                        value={values.contactPerson2Name}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.contactPerson2Name &&
+                        touched.contactPerson2Name && (
+                          <div className="text-red-500 text-xs">
+                            {errors.contactPerson2Name}
+                          </div>
+                        )}
+                    </div>
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Official Email:
+                      </label>
+                      <input
+                        type="email"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="officialEmail"
+                        value={values.officialEmail}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.officialEmail && touched.officialEmail && (
+                        <div className="text-red-500 text-xs">
+                          {errors.officialEmail}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Personal Email:
+                      </label>
+                      <input
+                        type="email"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="personalEmail"
+                        value={values.personalEmail}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.personalEmail && touched.personalEmail && (
+                        <div className="text-red-500 text-xs">
+                          {errors.personalEmail}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Postal Address:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="postalAddress"
+                        value={values.postalAddress}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.postalAddress && touched.postalAddress && (
+                        <div className="text-red-500 text-xs">
+                          {errors.postalAddress}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Type:
+                      </label>
+                      <select
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="type"
+                        value={values.type}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      >
+                        <option>Select Type</option>
+                        {warehouseType?.data?.map((option, index) => (
+                          <option key={index} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.type && touched.type && (
+                        <div className="text-red-500 text-xs">
+                          {errors.type}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center">
+                      <label className="font-normal text-black text-base w-[136px]">
+                        Pincode:
+                      </label>
+                      <input
+                        type="text"
+                        className="w-full md:w-[350px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                        name="pincode"
+                        value={values.pincode}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      {errors.pincode && touched.pincode && (
+                        <div className="text-red-500 text-xs">
+                          {errors.pincode}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-10">
+                  <h2 className="text-xl text-[#000000] font-normal mb-4">
+                    Stored Material Name
+                  </h2>
+                  <FieldArray name="storedMaterials">
+                    {({ remove, push }) => (
+                      <>
+                        {values.storedMaterials.map((material, index) => (
+                          <div
+                            key={index}
+                            className="flex flex-wrap items-center space-x-16 mb-4"
+                          >
+                            <div className="flex items-center space-x-8">
+                              <p>Stored Material Name :</p>
+                              <Field
+                                type="text"
+                                name={`storedMaterials[${index}].storedMaterialName`}
+                                className="w-full md:w-[450px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                                placeholder="Material Name"
+                                onChange={handleChange}
+                                onBlur={handleBlur}
+                              />
+                              {errors.storedMaterials?.[index]
+                                ?.storedMaterialName &&
+                                touched.storedMaterials?.[index]
+                                  ?.storedMaterialName && (
+                                  <div className="text-red-500 text-xs">
+                                    {
+                                      errors.storedMaterials[index]
+                                        .storedMaterialName
+                                    }
+                                  </div>
+                                )}
+                            </div>
+
+                            <div className="flex items-center space-x-8">
+                              <p>Quantity :</p>
+                              <Field
+                                type="number"
+                                name={`storedMaterials[${index}].quantity`}
+                                className="w-full md:w-[175px] h-[40px] text-sm border rounded-full border-gray-300 px-4"
+                                placeholder="N-number"
+                                onChange={(e) => {
+                                  const value =
+                                    parseInt(e.target.value, 10) || 0;
+                                  const adjustedValue = value < 1 ? 1 : value;
+                                  handleChange({
+                                    target: {
+                                      name: `storedMaterials[${index}].quantity`,
+                                      value: adjustedValue,
+                                    },
+                                  });
+                                }}
+                                onBlur={handleBlur}
+                              />
+                              {errors.storedMaterials?.[index]?.quantity &&
+                                touched.storedMaterials?.[index]
+                                  ?.quantity && (
+                                  <div className="text-red-500 text-xs">
+                                    {errors.storedMaterials[index].quantity}
+                                  </div>
+                                )}
+                            </div>
+
+                            <button
+                              type="button"
+                              className="text-[#FF0000] font-semibold text-base ml-4"
+                              onClick={() => remove(index)}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+
+                        <button
+                          type="button"
+                          className="flex items-center mt-4 text-[#00B2FF] font-semibold text-base"
+                          onClick={() =>
+                            push({ storedMaterialName: "", quantity: "" })
+                          }
+                        >
+                          <span className="text-2xl">+</span> Add New Line
+                        </button>
+                      </>
+                    )}
+                  </FieldArray>
+                </div>
+
+                <div className="flex justify-end space-x-10 mt-10">
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    className="bg-gray-300 text-black px-6 py-2 rounded-lg"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="bg-[#56AAC5] text-white px-6 py-2 rounded-lg "
+                  >
+                    Create
+                  </button>
+                </div>
+              </div>
+            </Form>
+          )}
+        </Formik>
+      </div>
+    </div>
+  );
+};
+
+export default AddWarehouse;

@@ -6,7 +6,10 @@ import Login from "./pages/auth/Login";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AllInventory from "./pages/modules/inventory/allInventory/AllInventory";
 import WarehouseManagement from "./pages/modules/warehouseManagement/WarehouseManagement";
+import AddWarehouse from "./pages/modules/warehouseManagement/AddWarehouse";
 import ProductManagement from "./pages/modules/inventory/stockManagement/StockManagement";
+import StockItemForm from "./pages/modules/inventory/stockManagement/StockItemForm";
+import StockItemView from "./pages/modules/inventory/stockManagement/StockItemView";
 import Replenishment from "./pages/modules/replenishment/Replenishment";
 import VendorManagement from "./pages/modules/vendorManagement/VendorManagement";
 import ClientManagement from "./pages/modules/clientManagement/ClientManagement";
@@ -23,8 +26,12 @@ import ConfirmPassword from "./pages/auth/confirmPassword/confirmPassword";
 import VerifyOtp from "./pages/auth/verifyOtp/verifyOtp";
 import TenderDocuments from "./pages/modules/tenderManagement/TenderDocuments";
 import ResetPassword from "./pages/auth/resetPassword/resetPassword";
-import { StockGroup } from "./pages/modules/inventory/stockGroup/StockGroup";
+import StockGroup from "./pages/modules/inventory/stockGroup/StockGroup";
+import StockGroupForm from "./pages/modules/inventory/stockGroup/StockGroupForm";
+import StockGroupView from "./pages/modules/inventory/stockGroup/StockGroupView";
 import UnitsOfMeasurment from "./pages/modules/inventory/stockManagement/UnitsOfMeasurment";
+import UnitOfMeasurementForm from "./pages/modules/inventory/stockManagement/UnitOfMeasurementForm";
+import UnitOfMeasurementView from "./pages/modules/inventory/stockManagement/UnitOfMeasurementView";
 
 function App() {
   const [activeTab, setActiveTab] = useState("/inventory-dashboard");
@@ -125,13 +132,79 @@ function App() {
             }
           />
           <Route
+            path="/inventory/stock-group/add"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <StockGroupForm />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/stock-group/edit/:id"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <StockGroupForm />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/stock-group/view/:id"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <StockGroupView />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
             path="/inventory/unit-of-measurement"
             element={
               <SuperAdminLayout
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
               >
-                <UnitsOfMeasurment/>
+                <UnitsOfMeasurment />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/unit-of-measurement/add"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <UnitOfMeasurementForm />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/unit-of-measurement/edit/:id"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <UnitOfMeasurementForm />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/unit-of-measurement/view/:id"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <UnitOfMeasurementView />
               </SuperAdminLayout>
             }
           />
@@ -147,9 +220,20 @@ function App() {
               </SuperAdminLayout>
             }
           />
+          <Route
+            path="/warehouse-management/add"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <AddWarehouse />
+              </SuperAdminLayout>
+            }
+          />
           {/* Product */}
           <Route
-            path="/product"
+            path="/inventory/product"
             element={
               <SuperAdminLayout
                 activeTab={activeTab}
@@ -160,7 +244,40 @@ function App() {
             }
           />
           <Route
-            path="/product/product-order"
+            path="/product/add"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <StockItemForm />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/product/edit/:id"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <StockItemForm />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/product/view/:id"
+            element={
+              <SuperAdminLayout
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+              >
+                <StockItemView />
+              </SuperAdminLayout>
+            }
+          />
+          <Route
+            path="/inventory/product-order"
             element={
               <SuperAdminLayout
                 activeTab={activeTab}

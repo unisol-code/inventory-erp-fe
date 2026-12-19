@@ -112,6 +112,32 @@ export const useStockManagment = () => {
     setStockItemById(null);
   };
 
+  const fetchWarehouseDropdown = async () => {
+    try {
+      const res = await fetchData({
+        method: "GET",
+        url: `${conf.apiBaseUrl}warehouse/dropdown`,
+      });
+      return res?.data ?? res ?? [];
+    } catch (error) {
+      console.error("Error fetching Warehouse Dropdown:", error);
+      return [];
+    }
+  };
+
+  const fetchVendorDropdown = async () => {
+    try {
+      const res = await fetchData({
+        method: "GET",
+        url: `${conf.apiBaseUrl}vendor/dropdown`,
+      });
+      return res?.data ?? res ?? [];
+    } catch (error) {
+      console.error("Error fetching Vendor Dropdown:", error);
+      return [];
+    }
+  };
+
   return {
     loading,
     stockItemsList,
@@ -121,6 +147,8 @@ export const useStockManagment = () => {
     createStockItem,
     updateStockItem,
     resetStockItemById,
+    fetchWarehouseDropdown,
+    fetchVendorDropdown,
   };
 };
 

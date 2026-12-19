@@ -15,12 +15,12 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import AddNewWarehouse from "../../../components/Dialog/AddNewWarehouse";
 import AllInventoryManagement from "../../../components/Dialog/AllInventoryManagement";
 import AllOrders from "../../../components/Dialog/AllOrders";
 import AllShipmentList from "../../../components/Dialog/AllShipmentList";
 import useWarehouseManagement from "../../../hooks/warehouseManagement/useWarehouseManagement";
 import BreadCrumb from "../../../components/common/BreadCrumb";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "../../../hooks/theme/useTheme";
 
 const orderTrendData = [
@@ -64,7 +64,7 @@ const shipmentColumns = [
 
 const WarehouseManagement = () => {
   const { theme } = useTheme();
-  const [warehouse, setWarehouse] = useState(false);
+  const navigate = useNavigate();
   const [allInventory, setAllInventory] = useState(false);
   const [allOrder, setAllOrder] = useState(false);
   const [allShipment, setAllShipment] = useState(false);
@@ -146,13 +146,12 @@ const WarehouseManagement = () => {
           </div>
           <button
             type="button"
-            onClick={() => setWarehouse(true)}
+            onClick={() => navigate("/warehouse-management/add")}
             className="flex items-center justify-center gap-2 h-9 px-4 border border-[#BDC3C9] rounded-lg text-sm font-semibold text-[#1783A8] hover:bg-slate-50"
           >
             <MdAddCircleOutline size={16} /> New Warehouse
           </button>
         </div>
-        {warehouse && <AddNewWarehouse onClose={() => setWarehouse(false)} />}
       </div>
 
       {/* Analytics cards */}

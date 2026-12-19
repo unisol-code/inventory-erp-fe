@@ -25,7 +25,7 @@ export const useStockGroup = () => {
       const params = new URLSearchParams({
         page: page,
         limit: limit,
-        search: searchTerm,
+        search: search,
       });
 
       const res = await fetchData({
@@ -51,8 +51,11 @@ export const useStockGroup = () => {
         url: `${conf.apiBaseUrl}stock-groups/${id}`,
       });
       if (res) {
-        setStockGroupDetails(res?.data ?? res);
+        const item = res?.data ?? res;
+        setStockGroupDetails(item);
+        return item;
       }
+      return null;
     } catch (error) {
       console.error("Error while fetching Stock Group by ID:", error);
     } finally {
